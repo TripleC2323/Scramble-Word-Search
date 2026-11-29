@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Shift It! | Mobile-First Fluorescent Bubble Test</title>
+<title>Shift It! | Restored Blue Board + Gentle SHIFT Preview</title>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#fff;background:#060f24}
 *{box-sizing:border-box}
@@ -28,27 +28,26 @@ body[data-theme="2"] .topic{background:linear-gradient(100deg,#9d259b,#ce45b3,#6
 .wordtoken{color:#253959;letter-spacing:.8px;font-size:clamp(12px,3.4vw,14px);font-weight:850;transition:opacity .2s}.wordtoken.done{color:#7d8a9f;opacity:.52;text-decoration:line-through;text-decoration-thickness:2px}.wordtoken.justfound{animation:pop .42s ease-out}
 @keyframes pop{50%{transform:scale(1.16);color:#008f9e}}
 .playarea{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;position:relative}
-.boardbox{width:min(100%,calc(100dvh - 245px),450px);aspect-ratio:1;padding:5px;flex-shrink:0;background:rgba(242,250,255,.87);border:2px solid rgba(255,255,255,.89);border-radius:15px;box-shadow:0 5px 18px rgba(1,14,40,.47),inset 0 0 0 1px rgba(35,115,165,.18);position:relative;overflow:hidden;touch-action:none}
-.lettergrid{position:relative;display:grid;width:100%;height:100%;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
+.boardbox{width:min(100%,calc(100dvh - 245px),450px);aspect-ratio:1;padding:9px;flex-shrink:0;background:linear-gradient(155deg,rgba(13,85,132,.92),rgba(2,37,85,.91) 55%,rgba(4,68,108,.92));border:2px solid rgba(113,224,252,.85);border-radius:17px;box-shadow:0 6px 22px rgba(0,8,32,.57),inset 0 0 0 1px rgba(203,249,255,.16),inset 0 0 22px rgba(31,199,255,.13);position:relative;overflow:hidden;touch-action:none}
+.lettergrid{position:relative;display:grid;width:100%;height:100%;grid-auto-flow:row;min-height:0;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
 .markerSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
 .markerSvg line{stroke-linecap:round;stroke-linejoin:round}
 .markerSvg .lockedline{opacity:.33;filter:drop-shadow(0 0 7px currentColor)}
 .markerSvg .previewline{opacity:.65;stroke:#01d9f5;filter:drop-shadow(0 0 6px rgba(0,232,255,.7))}
-.cell{display:flex;align-items:center;justify-content:center;z-index:2;position:relative;border:0;background:transparent;color:#112c4a;font-size:clamp(12px,4.5vw,20px);font-weight:950;text-align:center;padding:0;line-height:1;touch-action:none;-webkit-tap-highlight-color:transparent}
-.cell::before,.shiftGhost::before{content:"";position:absolute;inset:7%;border-radius:50%;background:radial-gradient(circle at 31% 23%,#ffffff 0%,#f4faff 49%,#d7e8f7 90%);border:1px solid rgba(95,151,190,.52);box-shadow:inset 0 2px 2px #fff,0 2px 3px #24476044;transition:box-shadow .12s,background .12s}
+.cell{display:flex;align-items:center;justify-content:center;z-index:2;position:relative;min-width:0;min-height:0;border:0;background:transparent;color:#f4fcff;font-size:clamp(14px,4.6vw,21px);font-weight:950;text-align:center;padding:0;line-height:1;touch-action:none;-webkit-tap-highlight-color:transparent;text-shadow:0 1px 2px #063556b0}
+.cell::before,.shiftGhost::before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle at 31% 21%,#8aecff 0%,#219dc1 44%,#095481 77%,#062a62 100%);border:1px solid rgba(180,244,255,.8);box-shadow:inset 0 2px 3px rgba(255,255,255,.75),inset 0 -3px 5px rgba(1,28,83,.6),0 2px 3px rgba(1,8,47,.62);transition:box-shadow .12s,background .12s}
 .cell .glyph,.shiftGhost .glyph{position:relative;z-index:2;pointer-events:none}
-.cell.locked{color:#081c34;font-weight:1000}
-.cell.locked::before{background:radial-gradient(circle at 35% 23%,#fff 0%,color-mix(in srgb,var(--found-color) 42%,#fff) 48%,color-mix(in srgb,var(--found-color) 74%,#fff) 100%);border:2px solid var(--found-color);box-shadow:0 0 0 1px var(--found-color),0 0 9px 2px var(--found-color),inset 0 2px 2px #fff}
+.cell.locked{color:#091d38;font-weight:1000;text-shadow:0 1px 1px #fff9}
+.cell.locked::before{background:radial-gradient(circle at 35% 20%,#fff 0%,color-mix(in srgb,var(--found-color) 45%,#fff) 43%,color-mix(in srgb,var(--found-color) 84%,#fff) 100%);border:2px solid var(--found-color);box-shadow:0 0 0 1px var(--found-color),0 0 10px 2px var(--found-color),inset 0 2px 3px #fff}
 .cell.preview:not(.locked)::before{background:radial-gradient(circle at 31% 24%,#fff 0%,#bff9ff 64%,#4be6fc 100%);border:2px solid #00bde0;box-shadow:0 0 0 1px #00e9ff,0 0 10px 2px #00e8ff,inset 0 2px 2px #fff}
-.cell.preview{color:#052a45}
+.cell.preview{color:#052a45;text-shadow:none}
 .cell.hinted::before{animation:hintpulse 1.2s ease-in-out 2}
 @keyframes hintpulse{0%,100%{box-shadow:0 2px 3px #24476044}50%{box-shadow:0 0 0 2px #ffca34,0 0 15px 4px #ffd15c}}
 .shiftLayer{position:absolute;inset:0;z-index:8;pointer-events:none;contain:layout style}
 .shiftGhost{position:absolute;display:flex;align-items:center;justify-content:center;color:#0d2b49;font:950 clamp(12px,4.5vw,20px)/1 system-ui,-apple-system,Segoe UI,Arial,sans-serif;will-change:transform,opacity;filter:drop-shadow(0 3px 6px #00ddff4f)}
 .shiftGhost::before{inset:7%;border:1px solid #4fdef5;box-shadow:0 0 9px #17c9f9,inset 0 2px 3px #fff}
-.boardbox.shift-active{border-color:#74eaff;box-shadow:0 5px 18px rgba(1,14,40,.47),0 0 17px #00eaff9c,inset 0 0 15px #2ad9fa36}
-.boardbox.shift-active .cell:not(.locked){visibility:hidden}
-.shiftnotice{position:absolute;top:13px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;border-radius:30px;z-index:10;background:rgba(4,34,66,.9);color:#b2faff;letter-spacing:1.3px;font-size:13px;font-weight:1000;text-align:center;padding:7px 15px;box-shadow:0 0 14px #2eecffbc;pointer-events:none}
+.boardbox.shift-active{border-color:#a7f6ff;box-shadow:0 6px 22px rgba(0,8,32,.57),0 0 12px #00d7f987,inset 0 0 15px #2ad9fa22}
+.shiftnotice{position:absolute;top:13px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;border-radius:30px;z-index:10;background:rgba(4,34,66,.93);color:#c6fcff;letter-spacing:1.3px;font-size:12px;font-weight:1000;text-align:center;padding:6px 13px;border:1px solid #70e7f6;box-shadow:0 0 10px #2eecff76;pointer-events:none}
 .shiftnotice[hidden]{display:none}
 @media(max-width:350px){.cell,.shiftGhost{font-size:clamp(11px,4.15vw,17px)}}
 .info{min-height:21px;color:#f0f7ff;font-size:12px;font-weight:750;text-shadow:0 2px 6px #010921;text-align:center;display:flex;align-items:center;justify-content:center}
@@ -72,6 +71,18 @@ body::after{z-index:0}
 @media(max-width:350px) and (max-height:625px) and (orientation:portrait){.shell{gap:4px}.info{font-size:10px;min-height:17px}}
 @media(orientation:landscape) and (min-width:650px) and (max-height:540px){.boardbox{width:min(calc(100dvh - 96px),100%,460px)}.shell{padding-top:8px;padding-bottom:8px;gap:8px 16px}.footbtn{min-height:43px}.playarea{gap:3px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Gentle automatic SHIFT: short neighboring-cell motion; found-word bubbles never move. */
+@keyframes shiftRowDrift{
+  0%{transform:translate3d(0,0,0) scale(1);opacity:1;filter:none}
+  35%{transform:translate3d(calc(var(--direction,1) * var(--cell-width,36px) * .17),-3px,0) scale(.96);opacity:1;filter:brightness(1.16)}
+  48%{transform:translate3d(calc(var(--direction,1) * var(--cell-width,36px) * .17),-2px,0) scale(.94);opacity:.72;filter:brightness(1.18)}
+  72%{transform:translate3d(calc(var(--direction,1) * var(--cell-width,36px) * -.07),0,0) scale(.98);opacity:1;filter:brightness(1.2)}
+  100%{transform:translate3d(0,0,0) scale(1);opacity:1;filter:none}
+}
+.cell.shiftDrift:not(.locked){animation:shiftRowDrift 480ms cubic-bezier(.25,.65,.2,1) both;animation-delay:var(--shift-delay,0ms);will-change:transform,opacity}
+.boardbox{isolation:isolate}
+@media(max-width:350px){.cell{font-size:clamp(15px,4.7vw,19px)}}
 </style>
 </head>
 <body data-theme="0">
@@ -79,9 +90,9 @@ body::after{z-index:0}
 <header class="topbar"><button type="button" class="navbtn" id="backBtn">BACK</button><div class="level"><small>SHIFT IT! · CLASSIC</small><strong id="levelLabel">LEVEL 24</strong></div><button type="button" id="coinBtn" class="coin"><span id="coinAmount">250</span> COINS</button></header>
 <div class="meter"><span id="progressLabel">SEASIDE</span><span id="shiftTime" aria-live="polite">SHIFT 00:18</span><span id="foundCount">2 / 8</span></div>
 <section class="wordpanel" aria-label="Target words"><div class="topic" id="topicLabel">SEASIDE</div><div class="wordbank" id="wordBank"></div></section>
-<section class="playarea"><div class="boardbox" id="boardBox"><div class="lettergrid" id="grid" aria-label="Word search board, swipe to find words"></div><div class="shiftnotice" id="shiftNotice" hidden>AUTOMATIC SHIFT</div></div><div class="info" id="info" role="status">Swipe a word or tap its first and last letters</div></section>
+<section class="playarea"><div class="boardbox" id="boardBox"><div class="lettergrid" id="grid" aria-label="Word search board, swipe to find words"></div><div class="shiftnotice" id="shiftNotice" hidden>AUTO SHIFT</div></div><div class="info" id="info" role="status">Swipe a word or tap its first and last letters</div></section>
 <nav class="footer" aria-label="Game controls"><button class="footbtn" id="hintBtn">HINT<small>10 COINS</small></button><button class="footbtn" id="freezeBtn">FREEZE<small>20 COINS</small></button><button class="footbtn" id="themeBtn">THEMES<small id="themeName">MOONLIT</small></button><button class="footbtn" id="pauseBtn">PAUSE<small>MENU</small></button></nav>
-<div class="testnote">BUBBLE LAYOUT TEST · AUTOMATIC SHIFT · NO GAME PROGRESS SAVED</div>
+<div class="testnote">BUBBLE LAYOUT TEST · GENTLE AUTO SHIFT · NO PROGRESS SAVED</div>
 </main>
 <div class="scrim" id="scrim" aria-hidden="true"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><h2 id="dialogTitle">GAME PAUSED</h2><p id="dialogDesc">This is an isolated layout test. Your actual Shift It! progress is not affected.</p><div id="dialogActions"></div></section></div>
 <script>
@@ -92,7 +103,7 @@ const names=['MOONLIT PEAKS','GOLDEN DUNES','NEON METROPOLIS'];
 const $$=id=>document.getElementById(id);
 const el={grid:$$('grid'),box:$$('boardBox'),notice:$$('shiftNotice'),words:$$('wordBank'),info:$$('info'),shift:$$('shiftTime'),found:$$('foundCount'),coins:$$('coinAmount'),level:$$('levelLabel'),scrim:$$('scrim'),dialogTitle:$$('dialogTitle'),dialogDesc:$$('dialogDesc'),dialogActions:$$('dialogActions'),freeze:$$('freezeBtn')};
 const dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
-const s={size:9,level:24,grid:[],placed:[],found:new Set(),coins:250,theme:0,remaining:18,paused:false,shifting:false,freezeUntil:0,anchor:null,drag:null,preview:[],win:false,hintWord:null};
+const s={size:(window.innerWidth<=350&&window.innerHeight<=680?8:9),level:24,grid:[],placed:[],found:new Set(),coins:250,theme:0,remaining:18,paused:false,shifting:false,freezeUntil:0,anchor:null,drag:null,preview:[],win:false,hintWord:null};
 const key=(r,c)=>r+','+c;
 const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const random=(n)=>Math.floor(Math.random()*n);
@@ -144,7 +155,7 @@ function refreshMarks(){
  el.grid.querySelectorAll('.cell').forEach(e=>e.classList.toggle('preview',selected.has(key(+e.dataset.r,+e.dataset.c))));
 }
 function render(){
- el.grid.style.gridTemplateColumns='repeat('+s.size+',1fr)';el.grid.style.gridTemplateRows='repeat('+s.size+',1fr)';
+ el.grid.style.gridTemplateColumns='repeat('+s.size+',minmax(0,1fr))';el.grid.style.gridTemplateRows='repeat('+s.size+',minmax(0,1fr))';
  const locked=lockedCells(),colorByPos=new Map();
  for(const p of s.placed)if(s.found.has(p.word))for(const c of p.cells)colorByPos.set(key(c.r,c.c),palette[words.indexOf(p.word)]);
  let html=linesMarkup(s.placed.filter(p=>s.found.has(p.word)));
@@ -156,7 +167,7 @@ function render(){
 }
 function status(str){el.info.textContent=str;}
 function startPuzzle(visualDemo){s.win=false;s.found=new Set();s.placed=[];s.grid=[];s.anchor=null;s.preview=[];s.remaining=18;const out=assemble(false);if(!out){status('Could not create puzzle');return;}s.grid=out.grid;s.placed=out.placed;
- if(visualDemo){s.found.add('CORAL');s.found.add('TIDE');}render();updateClock();status(visualDemo?'Two words already found — try the remaining six':'Swipe a word, or tap its first and last letters');}
+ if(visualDemo){s.found.add('CORAL');s.found.add('TIDE');}render();updateClock();status(visualDemo?'Two found words stay bright — select another word':'Swipe a word, or tap its first and last letters');}
 function linePath(a,b){const dr=b.r-a.r,dc=b.c-a.c;if(dr===0&&dc===0)return [a];let sr=0,sc=0,steps=0;
  if(Math.abs(dc)>Math.abs(dr)*1.55){sc=Math.sign(dc);steps=Math.abs(dc)}else if(Math.abs(dr)>Math.abs(dc)*1.55){sr=Math.sign(dr);steps=Math.abs(dr)}else{sr=Math.sign(dr);sc=Math.sign(dc);steps=Math.min(Math.abs(dc),Math.abs(dr));}
  const path=[];for(let i=0;i<=steps;i++){const r=a.r+i*sr,c=a.c+i*sc;if(r<0||r>=s.size||c<0||c>=s.size)break;path.push({r,c});}return path;
@@ -174,55 +185,54 @@ el.grid.addEventListener('pointercancel',()=>{s.drag=null;endPreview()});
 el.grid.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.cell')){e.preventDefault();const p={r:Number(e.target.dataset.r),c:Number(e.target.dataset.c)};if(s.anchor){const first=s.anchor;endPreview();commit(linePath(first,p));}else{s.anchor=p;s.preview=[p];refreshMarks();}}});
 function updateClock(){const remain=Math.max(0,s.remaining);if(s.freezeUntil>Date.now()){const f=Math.ceil((s.freezeUntil-Date.now())/1000);el.shift.textContent='FROZEN 00:'+String(f).padStart(2,'0');el.freeze.classList.add('active');}else{el.shift.textContent=s.shifting?'SHIFTING':'SHIFT 00:'+String(remain).padStart(2,'0');el.freeze.classList.remove('active');}}
 function animateShift(oldGrid,newGrid,locked){
- const N=s.size,rect=el.grid.getBoundingClientRect(),w=rect.width/N,h=rect.height/N;
- const sources=[],dest=[];
- for(let r=0;r<N;r++)for(let c=0;c<N;c++)if(!locked.has(key(r,c))){
-  sources.push({r,c,letter:oldGrid[r][c]});dest.push({r,c,letter:newGrid[r][c]});
+ const N=s.size, rect=el.grid.getBoundingClientRect();
+ const cellW=rect.width/N;
+ const free=Array.from(el.grid.querySelectorAll('.cell')).filter(node=>!locked.has(key(+node.dataset.r,+node.dataset.c)));
+ let changed=0;
+ // A subtle wave, one row after another. Bubble displacement is < 0.2 cell width.
+ free.forEach(node=>{
+  const r=+node.dataset.r,c=+node.dataset.c;
+  if(oldGrid[r][c]!==newGrid[r][c])changed++;
+  node.style.setProperty('--direction',r%2?'1':'-1');
+  node.style.setProperty('--cell-width',cellW+'px');
+  node.style.setProperty('--shift-delay',(r*22)+'ms');
+  node.classList.add('shiftDrift');
+ });
+ // Change every free glyph while its own bubble is briefly dimmed; no full-board redraw.
+ for(let r=0;r<N;r++){
+  setTimeout(()=>{
+   for(let c=0;c<N;c++){
+    if(locked.has(key(r,c)))continue;
+    const node=el.grid.querySelector('.cell[data-r="'+r+'"][data-c="'+c+'"]');
+    if(!node)continue;
+    node.querySelector('.glyph').textContent=newGrid[r][c];
+    node.setAttribute('aria-label','Row '+(r+1)+', column '+(c+1)+': '+newGrid[r][c]);
+   }
+  },230+r*22);
  }
- // Prefer letter-preserving travel where possible, and longer moves that are unmistakable.
- // A few filler letters can genuinely change when a new puzzle layout is generated.
- const available=dest.slice();
- for(let i=sources.length-1;i>0;i--){const j=random(i+1);[sources[i],sources[j]]=[sources[j],sources[i]];}
- const layer=document.createElement('div');layer.className='shiftLayer';
- let moved=0,matching=0;
- for(let i=0;i<sources.length;i++){
-  const src=sources[i];const matches=available.filter(p=>p.letter===src.letter);const choices=matches.length?matches:available;
-  if(matches.length)matching++;
-  choices.sort((a,b)=>((b.r-src.r)**2+(b.c-src.c)**2)-((a.r-src.r)**2+(a.c-src.c)**2));
-  const target=choices[0];available.splice(available.indexOf(target),1);
-  const dx=(target.c-src.c)*w,dy=(target.r-src.r)*h;
-  if(Math.abs(dx)>2||Math.abs(dy)>2)moved++;
-  const ghost=document.createElement('div');ghost.className='shiftGhost';ghost.style.cssText='left:'+(src.c*w)+'px;top:'+(src.r*h)+'px;width:'+w+'px;height:'+h+'px';
-  const glyph=document.createElement('span');glyph.className='glyph';glyph.textContent=src.letter;ghost.append(glyph);layer.append(ghost);
-  const lift=Math.min(20,Math.max(7,h*.55)),rot=7-random(15);
-  ghost.animate([
-   {transform:'translate3d(0,0,0) scale(1)',opacity:1,offset:0},
-   {transform:'translate3d('+(dx*.36)+'px,'+(dy*.36-lift)+'px,0) scale(.91) rotate('+rot+'deg)',opacity:1,offset:.40},
-   {transform:'translate3d('+dx+'px,'+dy+'px,0) scale(.99) rotate(0deg)',opacity:matches.length?1:.64,offset:1}
-  ],{duration:660,delay:(i%7)*18,easing:'cubic-bezier(.22,.7,.2,1)',fill:'forwards'});
- }
- el.grid.append(layer);
- return {count:sources.length,moved,matching};
+ return {count:free.length,changed,maximumTravelPx:cellW*.17,style:'coordinated-row-wave'};
 }
 function shift(){
  if(s.shifting||s.paused||s.win||s.found.size>=words.length)return;
- // Generate the destination before animation so the displayed shuffle goes to REAL cells.
- const out=assemble(true);if(!out){status('SHIFT retry needed — original board preserved');s.remaining=5;return;}
+ const out=assemble(true);
+ if(!out){status('SHIFT retry needed — original board preserved');s.remaining=5;return;}
  s.shifting=true;s.drag=null;s.anchor=null;s.preview=[];refreshMarks();
  const oldGrid=s.grid.map(row=>row.slice()),locked=lockedCells();
- el.notice.hidden=false;status('Automatic SHIFT: free letters rearrange; fluorescent words stay locked');updateClock();
+ el.notice.hidden=false;
+ status('Automatic SHIFT: free letters softly rearrange; found words remain locked');updateClock();
+ el.box.classList.add('shift-active');
  if(reduced()){
-  el.box.classList.add('shift-active');s.grid=out.grid;s.placed=out.placed;
-  setTimeout(()=>{render();el.box.classList.remove('shift-active');s.remaining=18;el.notice.hidden=true;s.shifting=false;updateClock();status('The remaining letters have changed places');},120);
+  s.grid=out.grid;s.placed=out.placed;render();
+  setTimeout(()=>{el.box.classList.remove('shift-active');s.remaining=18;el.notice.hidden=true;s.shifting=false;updateClock();status('Remaining letters rearranged');},120);
   return;
  }
  const stats=animateShift(oldGrid,out.grid,locked);window.__lastShiftVisual={...stats,locked:locked.size};
- el.box.classList.add('shift-active');
  setTimeout(()=>{
-  s.grid=out.grid;s.placed=out.placed;render();el.box.classList.remove('shift-active');
-  el.notice.hidden=true;s.remaining=18;s.shifting=false;updateClock();
-  status('Letters rearranged — completed words remained visible');
- },860);
+  s.grid=out.grid;s.placed=out.placed;render();
+  el.box.classList.remove('shift-active');el.notice.hidden=true;
+  s.remaining=18;s.shifting=false;updateClock();
+  status('Letters rearranged — completed words stayed illuminated');
+ },750);
 }
 setInterval(()=>{if(s.paused||s.win||s.shifting)return;if(s.freezeUntil>Date.now()){updateClock();return;}s.remaining--;if(s.remaining<=0)shift();else updateClock();},1000);
 function spend(cost){if(s.coins<cost){status('Not enough coins in this demonstration');return false;}s.coins-=cost;el.coins.textContent=s.coins;return true;}
@@ -232,10 +242,11 @@ function setTheme(next){s.theme=(next+names.length)%names.length;document.body.d
 $$('themeBtn').onclick=()=>setTheme(s.theme+1);
 function showDialog(title,desc,actions){s.paused=true;el.scrim.classList.add('visible');el.scrim.setAttribute('aria-hidden','false');el.dialogTitle.textContent=title;el.dialogDesc.textContent=desc;el.dialogActions.replaceChildren();for(const action of actions){const btn=document.createElement('button');btn.type='button';btn.className='dialogbtn'+(action.primary?' primary':'');btn.textContent=action.label;btn.onclick=action.fn;el.dialogActions.append(btn);}el.dialogActions.querySelector('button')?.focus();}
 function closeDialog(){el.scrim.classList.remove('visible');el.scrim.setAttribute('aria-hidden','true');s.paused=false;}
-function showMenu(){showDialog('GAME PAUSED','Mobile-first bubbly board study. Use PREVIEW AUTO-SHIFT to view the automatic effect now; this is a test shortcut, not a gameplay button. No progress is saved.',[
+function showMenu(){showDialog('GAME PAUSED','Mobile-first bubble study. Use PREVIEW AUTO-SHIFT to see the quieter automatic movement now. This test shortcut is not a gameplay control; nothing is saved.',[
  {label:'RESUME PLAY',primary:true,fn:closeDialog},
- {label:'TRY 9 × 9 BOARD',fn:()=>{s.size=9;closeDialog();startPuzzle(false)}},
- {label:'TRY 10 × 10 BOARD',fn:()=>{s.size=10;closeDialog();startPuzzle(false)}},
+ {label:'TRY 8 × 8 BOARD (SMALLER PHONES)',fn:()=>{s.size=8;closeDialog();startPuzzle(false)}},
+ {label:'TRY 9 × 9 BOARD (PHONE DEFAULT)',fn:()=>{s.size=9;closeDialog();startPuzzle(false)}},
+ ...(window.innerWidth>=600?[{label:'TRY 10 × 10 (TABLET / DESKTOP ONLY)',fn:()=>{s.size=10;closeDialog();startPuzzle(false)}}]:[]),
  {label:'PREVIEW NEXT AUTO-SHIFT (TEST ONLY)',fn:()=>{closeDialog();shift()}},
  {label:'NEXT SCENIC THEME',fn:()=>{setTheme(s.theme+1);closeDialog()}},
  {label:'RESTART SAMPLE PUZZLE',fn:()=>{closeDialog();startPuzzle(false)}}
