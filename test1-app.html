@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Shift It! | Restored Blue Board + Gentle SHIFT Preview</title>
+<title>Shift It! | Mobile-First Neon and Sound Review</title>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#fff;background:#060f24}
 *{box-sizing:border-box}
@@ -24,12 +24,15 @@ button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}butto
 .topic{font-size:14px;font-weight:1000;letter-spacing:1.8px;text-align:center;color:#fff;padding:7px 6px 6px;background:linear-gradient(100deg,#1867ac,#0996bc 54%,#175caf);text-shadow:0 1px 3px #0006}
 body[data-theme="1"] .topic{background:linear-gradient(100deg,#ad5a32,#d89b3b,#b55337)}
 body[data-theme="2"] .topic{background:linear-gradient(100deg,#9d259b,#ce45b3,#6f3abf)}
-.wordbank{display:flex;flex-wrap:wrap;gap:5px 13px;justify-content:center;align-items:center;padding:10px 8px 11px;min-height:51px}
-.wordtoken{color:#253959;letter-spacing:.8px;font-size:clamp(12px,3.4vw,14px);font-weight:850;transition:opacity .2s}.wordtoken.done{color:#7d8a9f;opacity:.52;text-decoration:line-through;text-decoration-thickness:2px}.wordtoken.justfound{animation:pop .42s ease-out}
+body[data-theme="0"]{--board-surface:linear-gradient(155deg,rgba(15,95,145,.94),rgba(5,48,100,.95) 55%,rgba(8,74,122,.94));--board-border:rgba(113,224,252,.88);--board-glow:rgba(31,199,255,.16);--wordbank-surface:linear-gradient(180deg,rgba(222,247,255,.96),rgba(201,237,251,.96));--wordbank-border:#9fdef3;}
+body[data-theme="1"]{--board-surface:linear-gradient(155deg,rgba(181,120,46,.95),rgba(126,75,32,.96) 55%,rgba(203,149,63,.95));--board-border:rgba(255,224,155,.88);--board-glow:rgba(255,198,88,.18);--wordbank-surface:linear-gradient(180deg,rgba(255,244,222,.97),rgba(248,228,194,.97));--wordbank-border:#f3ca86;}
+body[data-theme="2"]{--board-surface:linear-gradient(155deg,rgba(150,49,145,.95),rgba(82,38,143,.96) 55%,rgba(207,76,183,.94));--board-border:rgba(255,173,244,.88);--board-glow:rgba(255,90,222,.18);--wordbank-surface:linear-gradient(180deg,rgba(250,226,255,.97),rgba(240,205,248,.97));--wordbank-border:#e5a0f0;}
+.wordbank{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;align-items:center;padding:10px 8px 11px;min-height:51px;background:var(--wordbank-surface);border-top:1px solid color-mix(in srgb,var(--wordbank-border) 75%,#fff);}
+.wordtoken{color:#203654;letter-spacing:.8px;font-size:clamp(12px,3.4vw,14px);font-weight:900;transition:opacity .2s,box-shadow .2s,background .2s,color .2s;text-transform:uppercase;padding:2px 6px;border-radius:999px}.wordtoken.done{color:#072640;opacity:1;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#f8ffff;background:linear-gradient(90deg,color-mix(in srgb,var(--found-color,#00e4ff) 62%,#fff),color-mix(in srgb,var(--found-color,#00e4ff) 96%,#fff));box-shadow:0 0 0 1px var(--found-color,#00e4ff),0 0 12px color-mix(in srgb,var(--found-color,#00e4ff) 70%,transparent)}.wordtoken.justfound{animation:pop .42s ease-out}
 @keyframes pop{50%{transform:scale(1.16);color:#008f9e}}
 .playarea{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;position:relative}
-.boardbox{width:min(100%,calc(100dvh - 245px),450px);aspect-ratio:1;padding:9px;flex-shrink:0;background:linear-gradient(155deg,rgba(13,85,132,.92),rgba(2,37,85,.91) 55%,rgba(4,68,108,.92));border:2px solid rgba(113,224,252,.85);border-radius:17px;box-shadow:0 6px 22px rgba(0,8,32,.57),inset 0 0 0 1px rgba(203,249,255,.16),inset 0 0 22px rgba(31,199,255,.13);position:relative;overflow:hidden;touch-action:none}
-.lettergrid{position:relative;display:grid;width:100%;height:100%;grid-auto-flow:row;min-height:0;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden}
+.boardbox{width:min(100%,calc(100dvh - 250px),450px);aspect-ratio:1;padding:10px 10px 16px;flex-shrink:0;background:var(--board-surface);border:2px solid var(--board-border);border-radius:17px;box-shadow:0 6px 22px rgba(0,8,32,.57),inset 0 0 0 1px rgba(203,249,255,.16),inset 0 0 22px var(--board-glow);position:relative;overflow:hidden;touch-action:none}
+.lettergrid{position:relative;display:grid;width:100%;height:100%;grid-auto-flow:row;min-height:0;user-select:none;-webkit-user-select:none;touch-action:none;overflow:hidden;padding:1px 1px 7px}
 .markerSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
 .markerSvg line{stroke-linecap:round;stroke-linejoin:round}
 .markerSvg .lockedline{opacity:.33;filter:drop-shadow(0 0 7px currentColor)}
@@ -43,6 +46,9 @@ body[data-theme="2"] .topic{background:linear-gradient(100deg,#9d259b,#ce45b3,#6
 .cell.preview{color:#052a45;text-shadow:none}
 .cell.hinted::before{animation:hintpulse 1.2s ease-in-out 2}
 @keyframes hintpulse{0%,100%{box-shadow:0 2px 3px #24476044}50%{box-shadow:0 0 0 2px #ffca34,0 0 15px 4px #ffd15c}}
+.cell.shiftCueBlackout:not(.locked){color:#f8fbff;text-shadow:0 1px 2px #000c}
+.cell.shiftCueBlackout:not(.locked)::before{background:radial-gradient(circle at 31% 21%,#3f4857 0%,#12161f 48%,#000 100%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 2px 3px rgba(255,255,255,.18),inset 0 -2px 3px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.08),0 0 10px rgba(0,0,0,.45)}
+.cell.shiftCueSwap:not(.locked)::before{box-shadow:0 0 0 1px rgba(255,255,255,.08),0 0 9px rgba(255,255,255,.14),inset 0 1px 2px rgba(255,255,255,.2)}
 .shiftLayer{position:absolute;inset:0;z-index:8;pointer-events:none;contain:layout style}
 .shiftGhost{position:absolute;display:flex;align-items:center;justify-content:center;color:#0d2b49;font:950 clamp(12px,4.5vw,20px)/1 system-ui,-apple-system,Segoe UI,Arial,sans-serif;will-change:transform,opacity;filter:drop-shadow(0 3px 6px #00ddff4f)}
 .shiftGhost::before{inset:7%;border:1px solid #4fdef5;box-shadow:0 0 9px #17c9f9,inset 0 2px 3px #fff}
@@ -72,17 +78,56 @@ body::after{z-index:0}
 @media(orientation:landscape) and (min-width:650px) and (max-height:540px){.boardbox{width:min(calc(100dvh - 96px),100%,460px)}.shell{padding-top:8px;padding-bottom:8px;gap:8px 16px}.footbtn{min-height:43px}.playarea{gap:3px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
-/* Gentle automatic SHIFT: short neighboring-cell motion; found-word bubbles never move. */
-@keyframes shiftRowDrift{
-  0%{transform:translate3d(0,0,0) scale(1);opacity:1;filter:none}
-  35%{transform:translate3d(calc(var(--direction,1) * var(--cell-width,36px) * .17),-3px,0) scale(.96);opacity:1;filter:brightness(1.16)}
-  48%{transform:translate3d(calc(var(--direction,1) * var(--cell-width,36px) * .17),-2px,0) scale(.94);opacity:.72;filter:brightness(1.18)}
-  72%{transform:translate3d(calc(var(--direction,1) * var(--cell-width,36px) * -.07),0,0) scale(.98);opacity:1;filter:brightness(1.2)}
-  100%{transform:translate3d(0,0,0) scale(1);opacity:1;filter:none}
-}
-.cell.shiftDrift:not(.locked){animation:shiftRowDrift 480ms cubic-bezier(.25,.65,.2,1) both;animation-delay:var(--shift-delay,0ms);will-change:transform,opacity}
-.boardbox{isolation:isolate}
+/* Automatic SHIFT cue: black bubbles for 1 second BEFORE and 1 second AFTER letter changes. */
 @media(max-width:350px){.cell{font-size:clamp(15px,4.7vw,19px)}}
+ 
+/* QA42 visual exploration: concentrated neon, clear themes, safe bubble gutters. */
+:root{--neon-ring:2px}
+body[data-theme="0"]{--board-surface:linear-gradient(150deg,#075b97f2,#031e51f5 51%,#075c8ff5);--board-border:#4adcff;--wordbank-surface:linear-gradient(170deg,#d3f6ff,#a4dced)}
+body[data-theme="1"]{--board-surface:linear-gradient(150deg,#b37d34f5,#66381df7 52%,#a3612bf5);--board-border:#ffce74;--wordbank-surface:linear-gradient(165deg,#ffedcd,#ebcb94)}
+body[data-theme="2"]{--board-surface:linear-gradient(150deg,#8d229de8,#351c73f5 52%,#932b9bf2);--board-border:#f78cf9;--wordbank-surface:linear-gradient(165deg,#f9d9ff,#ddb6ef)}
+.boardbox{width:min(100%,var(--fit-board,450px),450px);padding:13px 13px 18px;border-color:var(--board-border);background:var(--board-surface);overflow:hidden}
+.lettergrid{overflow:visible;padding:0}
+/* The inner circle has a 9% gutter: even its outer neon ring stays fully in frame. */
+.cell::before{inset:9%;background:radial-gradient(circle at 30% 16%,#dffcff 0%,#51e5f6 16%,#0589bb 49%,#023e7b 84%,#011f56 100%);border:1px solid #66e9ff;box-shadow:inset 0 2px 2px #d3ffffa6,inset 0 -3px 3px #001a4f91,0 2px 2px #00152aab}
+/* Saturated hard color core plus a concentrated luminous rim; avoid pastel dilution. */
+.cell.locked::before{background:radial-gradient(circle at 30% 17%,#ffffff 0%,color-mix(in srgb,var(--found-color) 28%,white) 10%,var(--found-color) 43%,color-mix(in srgb,var(--found-color) 83%,#06051c) 100%);border:2px solid color-mix(in srgb,var(--found-color) 79%,white);box-shadow:0 0 0 1px var(--found-color),0 0 6px 1px var(--found-color),0 0 13px -2px var(--found-color),inset 0 1px 2px #ffffffad,inset 0 -3px 4px #0006}
+.cell.locked{color:#001b31;text-shadow:0 1px 1px #ffffffc9}
+.markerSvg .lockedline{opacity:.75;filter:drop-shadow(0 0 3px currentColor)}
+.markerSvg .previewline{opacity:.8}
+.wordpanel{border:1px solid var(--wordbank-border);box-shadow:0 5px 15px #001a3980}
+.wordbank{background:var(--wordbank-surface);padding:10px 9px 12px;gap:7px 10px}
+.wordtoken{color:#19324c;padding:3px 6px;border-radius:12px}
+.wordtoken.done{color:#051b35;background:var(--found-color);border:1px solid color-mix(in srgb,var(--found-color) 64%,white);box-shadow:0 0 0 1px var(--found-color),0 0 7px var(--found-color);text-decoration:none;position:relative}
+.wordtoken.done::after{content:"";position:absolute;left:5px;right:5px;top:50%;height:2px;transform:translateY(-50%);border-radius:2px;background:#f9ffff;box-shadow:0 0 3px #fff,0 0 3px var(--found-color);pointer-events:none}
+/* One-second warning: unused bubbles black with crisp white letters; found words stay vivid. */
+.cell.shiftCueBlackout:not(.locked){color:#fff;text-shadow:0 1px 1px #000}
+.cell.shiftCueBlackout:not(.locked)::before{background:radial-gradient(circle at 28% 20%,#363d45 0%,#11131a 40%,#020205 80%);border:1px solid #575e68;box-shadow:inset 0 1px 2px #9197a455,0 1px 2px #000b}
+.boardbox.shift-active{border-color:var(--board-border);box-shadow:0 5px 17px #00162a,0 0 10px var(--board-border),inset 0 0 12px #03dfff30}
+@media(orientation:portrait){.boardbox{width:min(100%,var(--fit-board,450px),450px)}}
+/* Tablet and desktop: increase the board size and bring controls closer to the target list. */
+@media(orientation:landscape) and (min-width:650px){
+ .shell{max-width:min(1320px,100vw);width:100%;min-height:100dvh;display:grid;grid-template-columns:minmax(230px,420px) minmax(320px,670px);grid-template-rows:auto auto auto auto 1fr;justify-content:center;align-content:start;align-items:start;gap:9px 24px;padding:12px 20px 18px}
+ .topbar{grid-column:1/-1;grid-row:1;min-height:43px}
+ .meter{grid-column:1;grid-row:2}
+ .wordpanel{grid-column:1;grid-row:3}
+ .footer{grid-column:1;grid-row:4;margin-top:10px}
+ .playarea{grid-column:2;grid-row:2 / 5;align-self:start;justify-content:flex-start;gap:8px}
+ .boardbox{width:min(100%,calc(100dvh - 110px),670px);max-width:none;aspect-ratio:1;--fit-board:10000px}
+ .lettergrid{font-size:inherit}
+ .cell{font-size:clamp(16px,min(2.2vw,3.7vh),28px)}
+ .wordbank{min-height:80px}
+ .footbtn{min-height:49px}
+ .testnote{display:block;grid-column:1;grid-row:5;align-self:start;margin-top:6px}
+}
+@media(orientation:landscape) and (min-width:650px) and (max-height:550px){
+ .shell{padding:8px 12px;gap:5px 14px;grid-template-columns:minmax(210px,360px) minmax(280px,1fr)}
+ .boardbox{width:min(100%,calc(100dvh - 80px),470px)}
+ .footbtn{min-height:40px}
+ .wordbank{min-height:50px;padding:6px}
+ .testnote{display:none}
+}
+@media(orientation:portrait) and (max-width:350px){.boardbox{padding:12px 12px 17px}}
 </style>
 </head>
 <body data-theme="0">
@@ -92,19 +137,73 @@ body::after{z-index:0}
 <section class="wordpanel" aria-label="Target words"><div class="topic" id="topicLabel">SEASIDE</div><div class="wordbank" id="wordBank"></div></section>
 <section class="playarea"><div class="boardbox" id="boardBox"><div class="lettergrid" id="grid" aria-label="Word search board, swipe to find words"></div><div class="shiftnotice" id="shiftNotice" hidden>AUTO SHIFT</div></div><div class="info" id="info" role="status">Swipe a word or tap its first and last letters</div></section>
 <nav class="footer" aria-label="Game controls"><button class="footbtn" id="hintBtn">HINT<small>10 COINS</small></button><button class="footbtn" id="freezeBtn">FREEZE<small>20 COINS</small></button><button class="footbtn" id="themeBtn">THEMES<small id="themeName">MOONLIT</small></button><button class="footbtn" id="pauseBtn">PAUSE<small>MENU</small></button></nav>
-<div class="testnote">BUBBLE LAYOUT TEST · GENTLE AUTO SHIFT · NO PROGRESS SAVED</div>
+<div class="testnote">MOBILE-FIRST CONCEPT · APPROVED SFX · NO PROGRESS SAVED</div>
 </main>
 <div class="scrim" id="scrim" aria-hidden="true"><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><h2 id="dialogTitle">GAME PAUSED</h2><p id="dialogDesc">This is an isolated layout test. Your actual Shift It! progress is not affected.</p><div id="dialogActions"></div></section></div>
 <script>
 (()=>{'use strict';
 const words=['CORAL','SHARK','SHELL','WAVE','REEF','TIDE','SAND','FISH'];
-const palette=['#fd6caa','#42dce2','#a87bf5','#66ed87','#ffb348','#64b5f6','#ef85e1','#ffd74a'];
+const palette=['#ff119c','#00f1ee','#aa42ff','#00ff6c','#ff9d00','#168dff','#f400e4','#ffde00'];
 const names=['MOONLIT PEAKS','GOLDEN DUNES','NEON METROPOLIS'];
 const $$=id=>document.getElementById(id);
 const el={grid:$$('grid'),box:$$('boardBox'),notice:$$('shiftNotice'),words:$$('wordBank'),info:$$('info'),shift:$$('shiftTime'),found:$$('foundCount'),coins:$$('coinAmount'),level:$$('levelLabel'),scrim:$$('scrim'),dialogTitle:$$('dialogTitle'),dialogDesc:$$('dialogDesc'),dialogActions:$$('dialogActions'),freeze:$$('freezeBtn')};
 const dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
-const s={size:(window.innerWidth<=350&&window.innerHeight<=680?8:9),level:24,grid:[],placed:[],found:new Set(),coins:250,theme:0,remaining:18,paused:false,shifting:false,freezeUntil:0,anchor:null,drag:null,preview:[],win:false,hintWord:null};
+const s={size:(window.innerWidth<=350&&window.innerHeight<=680?8:(window.innerWidth>=1000&&window.innerWidth>window.innerHeight?10:9)),level:24,grid:[],placed:[],found:new Set(),coins:250,theme:0,remaining:18,paused:false,shifting:false,shiftPhase:null,pendingShift:null,freezeUntil:0,anchor:null,drag:null,preview:[],win:false,hintWord:null,soundEnabled:true};
 const key=(r,c)=>r+','+c;
+
+// Self-contained owner-approved audio; unlock on user input, never auto-start music.
+const audio=(()=>{
+ let ctx,bus,delayInput,master,lastSwipeAt=0,swipeStep=0;
+ const AudioCtor=window.AudioContext||window.webkitAudioContext;
+ function get(){
+  if(!s.soundEnabled||!AudioCtor||document.hidden)return null;
+  if(!ctx){
+   ctx=new AudioCtor();const compressor=ctx.createDynamicsCompressor();
+   compressor.threshold.value=-16;compressor.ratio.value=4;
+   master=ctx.createGain();master.gain.value=.62;
+   compressor.connect(master);master.connect(ctx.destination);
+   delayInput=ctx.createGain();const delay=ctx.createDelay();delay.delayTime.value=.17;
+   const fb=ctx.createGain();fb.gain.value=.24;
+   const filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=2300;
+   const wet=ctx.createGain();wet.gain.value=.32;
+   delayInput.connect(delay);delay.connect(filter);filter.connect(fb);fb.connect(delay);filter.connect(wet);wet.connect(compressor);
+   bus=compressor;
+  }
+  if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+  return ctx;
+ }
+ function connect(node,pan=0){
+  if(ctx.createStereoPanner&&pan){const p=ctx.createStereoPanner();p.pan.value=pan;node.connect(p);p.connect(bus);p.connect(delayInput)}
+  else{node.connect(bus);node.connect(delayInput)}
+ }
+ function marimba(f,t,v=.15,d=.22){const a=ctx.createOscillator(),b=ctx.createOscillator(),ga=ctx.createGain(),gb=ctx.createGain(),out=ctx.createGain();
+  a.type=b.type='sine';a.frequency.setValueAtTime(f,t);b.frequency.setValueAtTime(f*3.98,t);
+  ga.gain.setValueAtTime(.001,t);ga.gain.linearRampToValueAtTime(v,t+.006);ga.gain.exponentialRampToValueAtTime(.001,t+d);
+  gb.gain.setValueAtTime(.001,t);gb.gain.linearRampToValueAtTime(v*.35,t+.003);gb.gain.exponentialRampToValueAtTime(.001,t+.045);
+  a.connect(ga).connect(out);b.connect(gb).connect(out);connect(out);a.start(t);b.start(t);a.stop(t+d+.03);b.stop(t+.06);
+ }
+ function harp(f,t,v=.14,d=.75,pan=0){const o=ctx.createOscillator(),lp=ctx.createBiquadFilter(),g=ctx.createGain();
+  o.type='triangle';o.frequency.setValueAtTime(f,t);lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(5500,f*5),t);lp.frequency.exponentialRampToValueAtTime(Math.max(400,f*1.4),t+d*.7);
+  g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(lp).connect(g);connect(g,pan);o.start(t);o.stop(t+d+.03);
+ }
+ function celesta(f,t,v=.08,d=.3,pan=0){for(let i=0;i<2;i++){const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type='sine';o.frequency.setValueAtTime(f*(i+1),t);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(i?v*.28:v,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+d*(i?.45:1));o.connect(g);connect(g,pan);o.start(t);o.stop(t+d+.03);
+ }}
+ function swipe(step){const c=get();if(!c)return;const now=performance.now();if(now-lastSwipeAt<52)return;lastSwipeAt=now;const freq=[523.25,587.33,659.25,783.99,880,1046.5][step%6];marimba(freq,c.currentTime+.01,.115,.18)}
+ function wordFound(){const c=get();if(!c)return;const t=c.currentTime+.01;marimba(783.99,t,.15,.19);marimba(1046.5,t+.10,.165,.23);celesta(1318.51,t+.17,.065,.23,.15)}
+ function invalid(){const c=get();if(!c)return;const t=c.currentTime+.01;marimba(246.94,t,.14,.14);marimba(196,t+.085,.14,.18)}
+ function shift(){const c=get();if(!c)return;const t=c.currentTime+.01;marimba(392,t,.09,.15);celesta(784,t+.16,.05,.22)}
+ function complete(milestone){const c=get();if(!c)return;const t=c.currentTime+.02;
+  if(!milestone){marimba(523.25,t,.20,.25);marimba(659.25,t+.06,.20,.28);marimba(783.99,t+.12,.21,.35);harp(1046.5,t+.18,.14,.75,-.3);celesta(1318.51,t+.21,.10,.65,.35);celesta(1567.98,t+.25,.085,.65,.55);return;}
+  // Approved shortened original fanfare: first marimba run, harp/celesta flourish, no 3 star-pop beats.
+  [523.25,587.33,659.25,783.99,880,1046.5].forEach((f,i)=>marimba(f,t+i*.07,.24,.42));
+  const a=t+.44;harp(130.81,a,.22,1.8);harp(261.63,a,.16,1.6,-.2);
+  [523.25,659.25,783.99,987.77,1174.66,1318.51,1567.98,2093].forEach((f,i)=>{const pan=-.7+i/7*1.4;harp(f,a+i*.055,.14,1.25,pan);celesta(f,a+.04+i*.055,.08,.85,-pan)});
+ }
+ function toggle(on){if(!on&&ctx){master.gain.setTargetAtTime(0,ctx.currentTime,.025)}else if(on&&ctx){master.gain.setTargetAtTime(.62,ctx.currentTime,.03)}}
+ return {swipe,wordFound,invalid,shift,complete,toggle};
+})();
+
 const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const random=(n)=>Math.floor(Math.random()*n);
 function assemble(preserveFound){
@@ -134,7 +233,7 @@ function assemble(preserveFound){
  return null;
 }
 const lockedCells=()=>{const out=new Set();for(const p of s.placed)if(s.found.has(p.word))for(const c of p.cells)out.add(key(c.r,c.c));return out};
-function drawWords(){el.words.replaceChildren();for(const w of words){const token=document.createElement('span');token.className='wordtoken'+(s.found.has(w)?' done':'');token.dataset.word=w;token.textContent=w;el.words.append(token);}el.found.textContent=s.found.size+' / '+words.length;}
+function drawWords(){el.words.replaceChildren();for(const w of words){const token=document.createElement('span');const idx=words.indexOf(w);token.className='wordtoken'+(s.found.has(w)?' done':'');token.dataset.word=w;token.textContent=w;token.style.setProperty('--found-color',palette[idx]);el.words.append(token);}el.found.textContent=s.found.size+' / '+words.length;}
 function linesMarkup(paths){const N=s.size, lines=[];
  for(const p of paths){const a=p.cells[0],z=p.cells.at(-1),color=palette[words.indexOf(p.word)];
   lines.push('<line class="lockedline" x1="'+(a.c*100+50)+'" y1="'+(a.r*100+50)+'" x2="'+(z.c*100+50)+'" y2="'+(z.r*100+50)+'" stroke="'+color+'" stroke-width="48"/>');}
@@ -166,8 +265,24 @@ function render(){
  el.grid.innerHTML=html;drawWords();el.coins.textContent=s.coins;el.level.textContent='LEVEL '+s.level;
 }
 function status(str){el.info.textContent=str;}
-function startPuzzle(visualDemo){s.win=false;s.found=new Set();s.placed=[];s.grid=[];s.anchor=null;s.preview=[];s.remaining=18;const out=assemble(false);if(!out){status('Could not create puzzle');return;}s.grid=out.grid;s.placed=out.placed;
- if(visualDemo){s.found.add('CORAL');s.found.add('TIDE');}render();updateClock();status(visualDemo?'Two found words stay bright — select another word':'Swipe a word, or tap its first and last letters');}
+
+function fitBoardToViewport(){
+ const portrait=window.matchMedia('(orientation:portrait)').matches;
+ if(!portrait){el.box.style.removeProperty('--fit-board');return;}
+ const shell=$$('shell'),nodes=[...shell.children];
+ const style=getComputedStyle(shell),shellGap=parseFloat(style.rowGap)||0;
+ const padTop=parseFloat(style.paddingTop)||0,padBottom=parseFloat(style.paddingBottom)||0;
+ const extra=nodes.filter(n=>n!==document.querySelector('.playarea')).reduce((sum,n)=>sum+(n.getBoundingClientRect().height||0),0);
+ const playArea=document.querySelector('.playarea');const infoHeight=el.info.getBoundingClientRect().height;
+ const playGap=parseFloat(getComputedStyle(playArea).gap)||0;
+ const room=Math.floor(window.innerHeight-padTop-padBottom-extra-shellGap*(nodes.length-1)-infoHeight-playGap-6);
+ const side=Math.floor(shell.getBoundingClientRect().width-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.paddingRight)||0));
+ el.box.style.setProperty('--fit-board',Math.max(195,Math.min(room,side,450))+'px');
+}
+window.addEventListener('resize',()=>requestAnimationFrame(fitBoardToViewport));
+
+function startPuzzle(visualDemo){cancelShiftCue();s.win=false;s.found=new Set();s.placed=[];s.grid=[];s.anchor=null;s.preview=[];s.remaining=18;const out=assemble(false);if(!out){status('Could not create puzzle');return;}s.grid=out.grid;s.placed=out.placed;
+ if(visualDemo){s.found.add('CORAL');s.found.add('TIDE');}render();requestAnimationFrame(fitBoardToViewport);updateClock();status(visualDemo?'Two found words stay bright — select another word':'Swipe a word, or tap its first and last letters');}
 function linePath(a,b){const dr=b.r-a.r,dc=b.c-a.c;if(dr===0&&dc===0)return [a];let sr=0,sc=0,steps=0;
  if(Math.abs(dc)>Math.abs(dr)*1.55){sc=Math.sign(dc);steps=Math.abs(dc)}else if(Math.abs(dr)>Math.abs(dc)*1.55){sr=Math.sign(dr);steps=Math.abs(dr)}else{sr=Math.sign(dr);sc=Math.sign(dc);steps=Math.min(Math.abs(dc),Math.abs(dr));}
  const path=[];for(let i=0;i<=steps;i++){const r=a.r+i*sr,c=a.c+i*sc;if(r<0||r>=s.size||c<0||c>=s.size)break;path.push({r,c});}return path;
@@ -175,89 +290,106 @@ function linePath(a,b){const dr=b.r-a.r,dc=b.c-a.c;if(dr===0&&dc===0)return [a];
 function fromPointer(e){const box=el.grid.getBoundingClientRect(),x=(e.clientX-box.left)/box.width,y=(e.clientY-box.top)/box.height;if(x<0||x>=1||y<0||y>=1)return null;return {c:Math.floor(x*s.size),r:Math.floor(y*s.size)};}
 function samePath(a,b){return a.length===b.length&&a.every((p,i)=>p.r===b[i].r&&p.c===b[i].c)}
 function commit(path){if(path.length<2){status('Select a straight word');return;}const rev=path.slice().reverse();const matched=s.placed.find(p=>!s.found.has(p.word)&&(samePath(p.cells,path)||samePath(p.cells,rev)));
- if(matched){s.found.add(matched.word);render();const tag=el.words.querySelector('[data-word="'+matched.word+'"]');if(tag)tag.classList.add('justfound');status(matched.word+' FOUND');if(s.found.size===words.length){s.win=true;setTimeout(showWin,620);} }else{status('Not a target word — try another line');}
+ if(matched){s.found.add(matched.word);if(s.found.size<words.length)audio.wordFound();render();const tag=el.words.querySelector('[data-word="'+matched.word+'"]');if(tag)tag.classList.add('justfound');status(matched.word+' FOUND');if(s.found.size===words.length){s.win=true;setTimeout(showWin,620);} }else{audio.invalid();status('Not a target word — try another line');}
 }
 function endPreview(){s.anchor=null;s.preview=[];refreshMarks();}
-el.grid.addEventListener('pointerdown',e=>{if(s.paused||s.win||s.shifting)return;const point=fromPointer(e);if(!point)return;e.preventDefault();s.drag={start:point,end:point,moved:false};el.grid.setPointerCapture?.(e.pointerId);});
-el.grid.addEventListener('pointermove',e=>{if(!s.drag||s.paused||s.shifting)return;const p=fromPointer(e);if(!p)return;const d=s.drag;if(p.r!==d.start.r||p.c!==d.start.c)d.moved=true;d.end=p;if(d.moved){s.preview=linePath(d.start,p);refreshMarks();}});
+el.grid.addEventListener('pointerdown',e=>{if(s.paused||s.win||s.shifting)return;const point=fromPointer(e);if(!point)return;e.preventDefault();audio.swipe(0);s.drag={start:point,end:point,moved:false,lastSound:key(point.r,point.c),soundStep:1};el.grid.setPointerCapture?.(e.pointerId);});
+el.grid.addEventListener('pointermove',e=>{if(!s.drag||s.paused||s.shifting)return;const p=fromPointer(e);if(!p)return;const d=s.drag;if(p.r!==d.start.r||p.c!==d.start.c)d.moved=true;d.end=p;if(d.lastSound!==key(p.r,p.c)){audio.swipe(d.soundStep++);d.lastSound=key(p.r,p.c);}if(d.moved){s.preview=linePath(d.start,p);refreshMarks();}});
 el.grid.addEventListener('pointerup',e=>{if(!s.drag)return;const d=s.drag,p=fromPointer(e)||d.end;s.drag=null;if(s.paused||s.shifting)return;e.preventDefault();if(d.moved){const path=linePath(d.start,p);endPreview();commit(path);}else if(s.anchor){const first=s.anchor;endPreview();if(first.r!==p.r||first.c!==p.c)commit(linePath(first,p));}else{s.anchor=p;s.preview=[p];refreshMarks();status('Tap the last letter of the word');}});
 el.grid.addEventListener('pointercancel',()=>{s.drag=null;endPreview()});
 el.grid.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.cell')){e.preventDefault();const p={r:Number(e.target.dataset.r),c:Number(e.target.dataset.c)};if(s.anchor){const first=s.anchor;endPreview();commit(linePath(first,p));}else{s.anchor=p;s.preview=[p];refreshMarks();}}});
-function updateClock(){const remain=Math.max(0,s.remaining);if(s.freezeUntil>Date.now()){const f=Math.ceil((s.freezeUntil-Date.now())/1000);el.shift.textContent='FROZEN 00:'+String(f).padStart(2,'0');el.freeze.classList.add('active');}else{el.shift.textContent=s.shifting?'SHIFTING':'SHIFT 00:'+String(remain).padStart(2,'0');el.freeze.classList.remove('active');}}
-function animateShift(oldGrid,newGrid,locked){
- const N=s.size, rect=el.grid.getBoundingClientRect();
- const cellW=rect.width/N;
- const free=Array.from(el.grid.querySelectorAll('.cell')).filter(node=>!locked.has(key(+node.dataset.r,+node.dataset.c)));
- let changed=0;
- // A subtle wave, one row after another. Bubble displacement is < 0.2 cell width.
- free.forEach(node=>{
-  const r=+node.dataset.r,c=+node.dataset.c;
-  if(oldGrid[r][c]!==newGrid[r][c])changed++;
-  node.style.setProperty('--direction',r%2?'1':'-1');
-  node.style.setProperty('--cell-width',cellW+'px');
-  node.style.setProperty('--shift-delay',(r*22)+'ms');
-  node.classList.add('shiftDrift');
- });
- // Change every free glyph while its own bubble is briefly dimmed; no full-board redraw.
- for(let r=0;r<N;r++){
-  setTimeout(()=>{
-   for(let c=0;c<N;c++){
-    if(locked.has(key(r,c)))continue;
-    const node=el.grid.querySelector('.cell[data-r="'+r+'"][data-c="'+c+'"]');
-    if(!node)continue;
-    node.querySelector('.glyph').textContent=newGrid[r][c];
-    node.setAttribute('aria-label','Row '+(r+1)+', column '+(c+1)+': '+newGrid[r][c]);
-   }
-  },230+r*22);
+function updateClock(){
+ const remain=Math.max(0,s.remaining);
+ if(s.shiftPhase==='pre'){
+  el.shift.textContent='SHIFT 00:01';el.freeze.classList.remove('active');
+ }else if(s.shiftPhase==='post'){
+  el.shift.textContent='SHIFT 00:00';el.freeze.classList.remove('active');
+ }else if(s.freezeUntil>Date.now()){
+  const f=Math.ceil((s.freezeUntil-Date.now())/1000);
+  el.shift.textContent='FROZEN 00:'+String(f).padStart(2,'0');el.freeze.classList.add('active');
+ }else{
+  el.shift.textContent='SHIFT 00:'+String(remain).padStart(2,'0');el.freeze.classList.remove('active');
  }
- return {count:free.length,changed,maximumTravelPx:cellW*.17,style:'coordinated-row-wave'};
+}
+function cancelShiftCue(){
+ s.shiftPhase=null;s.pendingShift=null;s.shifting=false;
+ el.grid.querySelectorAll('.shiftCueBlackout,.shiftCueSwap').forEach(node=>node.classList.remove('shiftCueBlackout','shiftCueSwap'));
+ el.box.classList.remove('shift-active');el.notice.hidden=true;
+}
+function startShiftCue(){
+ if(s.shifting||s.paused||s.win||s.found.size>=words.length)return;
+ // Confirm a valid future board BEFORE cueing; never show a change we cannot make.
+ const out=assemble(true);
+ if(!out){status('SHIFT retry needed — original board preserved');s.remaining=5;updateClock();return;}
+ s.shifting=true;s.shiftPhase='pre';s.pendingShift=out;s.remaining=1;
+ s.drag=null;s.anchor=null;s.preview=[];refreshMarks();
+ el.grid.querySelectorAll('.cell:not(.locked)').forEach(node=>node.classList.add('shiftCueBlackout'));
+ el.box.classList.add('shift-active');el.notice.hidden=false;
+ status('SHIFT IN 1 SECOND — remaining letters turn black; found words stay bright');
+ updateClock();
+}
+function commitShift(){
+ if(s.shiftPhase!=='pre'||!s.pendingShift)return;
+ const out=s.pendingShift,old=s.grid;
+ let changed=0,free=0;
+ // Change the actual displayed letters at SHIFT 00:00 without redrawing the
+ // board; the black background persists for the full following second.
+ el.grid.querySelectorAll('.cell:not(.locked)').forEach(node=>{
+  const r=+node.dataset.r,c=+node.dataset.c;
+  if(old[r][c]!==out.grid[r][c])changed++;
+  free++;
+  node.querySelector('.glyph').textContent=out.grid[r][c];
+  node.setAttribute('aria-label','Row '+(r+1)+', column '+(c+1)+': '+out.grid[r][c]);
+  node.classList.add('shiftCueSwap');
+ });
+ s.grid=out.grid;s.placed=out.placed;s.shiftPhase='post';s.remaining=0;
+ window.__lastShiftVisual={count:free,changed,locked:lockedCells().size,style:'one-second-before-and-after-blackout'};
+ audio.shift();status('AUTO SHIFT — new letters appear on black for 1 second');updateClock();
+}
+function finishShiftCue(){
+ if(s.shiftPhase!=='post')return;
+ cancelShiftCue();
+ // Restore the new bubble colors from the CURRENT theme; preserve found words.
+ render();s.remaining=18;updateClock();
+ status('AUTO SHIFT complete — found words stayed illuminated');
 }
 function shift(){
- if(s.shifting||s.paused||s.win||s.found.size>=words.length)return;
- const out=assemble(true);
- if(!out){status('SHIFT retry needed — original board preserved');s.remaining=5;return;}
- s.shifting=true;s.drag=null;s.anchor=null;s.preview=[];refreshMarks();
- const oldGrid=s.grid.map(row=>row.slice()),locked=lockedCells();
- el.notice.hidden=false;
- status('Automatic SHIFT: free letters softly rearrange; found words remain locked');updateClock();
- el.box.classList.add('shift-active');
- if(reduced()){
-  s.grid=out.grid;s.placed=out.placed;render();
-  setTimeout(()=>{el.box.classList.remove('shift-active');s.remaining=18;el.notice.hidden=true;s.shifting=false;updateClock();status('Remaining letters rearranged');},120);
-  return;
- }
- const stats=animateShift(oldGrid,out.grid,locked);window.__lastShiftVisual={...stats,locked:locked.size};
- setTimeout(()=>{
-  s.grid=out.grid;s.placed=out.placed;render();
-  el.box.classList.remove('shift-active');el.notice.hidden=true;
-  s.remaining=18;s.shifting=false;updateClock();
-  status('Letters rearranged — completed words stayed illuminated');
- },750);
+ // PAUSE-menu preview follows the SAME cue-to-shift-to-restore sequence.
+ startShiftCue();
 }
-setInterval(()=>{if(s.paused||s.win||s.shifting)return;if(s.freezeUntil>Date.now()){updateClock();return;}s.remaining--;if(s.remaining<=0)shift();else updateClock();},1000);
+setInterval(()=>{
+ if(s.paused||s.win)return;
+ if(s.shiftPhase==='pre'){commitShift();return;}
+ if(s.shiftPhase==='post'){finishShiftCue();return;}
+ if(s.freezeUntil>Date.now()){updateClock();return;}
+ if(s.remaining>1)s.remaining--;
+ if(s.remaining<=1)startShiftCue();else updateClock();
+},1000);
 function spend(cost){if(s.coins<cost){status('Not enough coins in this demonstration');return false;}s.coins-=cost;el.coins.textContent=s.coins;return true;}
 $$('hintBtn').onclick=()=>{if(s.paused||s.shifting||s.win)return;const item=s.placed.find(p=>!s.found.has(p.word));if(!item||!spend(10))return;const p=item.cells[0];const node=el.grid.querySelector('.cell[data-r="'+p.r+'"][data-c="'+p.c+'"]');if(node){node.classList.add('hinted');setTimeout(()=>node.classList.remove('hinted'),2600);}status('Hint: the first letter of '+item.word+' is glowing');};
 $$('freezeBtn').onclick=()=>{if(s.paused||s.shifting||s.win)return;if(s.freezeUntil>Date.now()){status('SHIFT is already frozen');return;}if(!spend(20))return;s.freezeUntil=Date.now()+15000;updateClock();status('Automatic SHIFT frozen for 15 seconds');};
-function setTheme(next){s.theme=(next+names.length)%names.length;document.body.dataset.theme=s.theme;$$('themeName').textContent=['MOONLIT','DUNES','NEON'][s.theme];status(names[s.theme]+' — original Shift It scenic artwork');}
+function setTheme(next){s.theme=(next+names.length)%names.length;document.body.dataset.theme=s.theme;$$('themeName').textContent=['MOONLIT','DUNES','NEON'][s.theme];status(names[s.theme]+' — themed board and scenic background applied');}
 $$('themeBtn').onclick=()=>setTheme(s.theme+1);
 function showDialog(title,desc,actions){s.paused=true;el.scrim.classList.add('visible');el.scrim.setAttribute('aria-hidden','false');el.dialogTitle.textContent=title;el.dialogDesc.textContent=desc;el.dialogActions.replaceChildren();for(const action of actions){const btn=document.createElement('button');btn.type='button';btn.className='dialogbtn'+(action.primary?' primary':'');btn.textContent=action.label;btn.onclick=action.fn;el.dialogActions.append(btn);}el.dialogActions.querySelector('button')?.focus();}
 function closeDialog(){el.scrim.classList.remove('visible');el.scrim.setAttribute('aria-hidden','true');s.paused=false;}
-function showMenu(){showDialog('GAME PAUSED','Mobile-first bubble study. Use PREVIEW AUTO-SHIFT to see the quieter automatic movement now. This test shortcut is not a gameplay control; nothing is saved.',[
+function showMenu(){showDialog('GAME PAUSED','Mobile-first Shift It study. Use PREVIEW AUTO-SHIFT to test the one-second-before and one-second-after blackout cue. This test shortcut is not a gameplay control; nothing is saved.',[
  {label:'RESUME PLAY',primary:true,fn:closeDialog},
  {label:'TRY 8 × 8 BOARD (SMALLER PHONES)',fn:()=>{s.size=8;closeDialog();startPuzzle(false)}},
  {label:'TRY 9 × 9 BOARD (PHONE DEFAULT)',fn:()=>{s.size=9;closeDialog();startPuzzle(false)}},
  ...(window.innerWidth>=600?[{label:'TRY 10 × 10 (TABLET / DESKTOP ONLY)',fn:()=>{s.size=10;closeDialog();startPuzzle(false)}}]:[]),
  {label:'PREVIEW NEXT AUTO-SHIFT (TEST ONLY)',fn:()=>{closeDialog();shift()}},
+ {label:s.soundEnabled?'SOUND: ON  —  MUTE':'SOUND: OFF  —  UNMUTE',fn:()=>{s.soundEnabled=!s.soundEnabled;audio.toggle(s.soundEnabled);closeDialog();showMenu()}},
  {label:'NEXT SCENIC THEME',fn:()=>{setTheme(s.theme+1);closeDialog()}},
  {label:'RESTART SAMPLE PUZZLE',fn:()=>{closeDialog();startPuzzle(false)}}
  ]);}
 $$('pauseBtn').onclick=showMenu;$$('backBtn').onclick=showMenu;$$('coinBtn').onclick=()=>status('Sample coins only — actual saved coins are unchanged');
-function showWin(){showDialog('LEVEL COMPLETE','A unified completion screen can use the same scenery, typography and button treatment, with no change to your real progress.',[
+function showWin(){const milestone=s.level%5===0;audio.complete(milestone);showDialog(milestone?'MILESTONE COMPLETE':'LEVEL COMPLETE',milestone?'Milestone fanfare: the approved shorter flourish, without the final three beats.':'Level Complete: the former Word Found chime. This remains a sample puzzle; no progress was saved.',[
  {label:'NEXT SAMPLE PUZZLE',primary:true,fn:()=>{s.level++;closeDialog();startPuzzle(false)}},
  {label:'VIEW LAYOUT OPTIONS',fn:()=>{closeDialog();showMenu()}}
  ]);}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(el.scrim.classList.contains('visible'))closeDialog();else showMenu();}});
 startPuzzle(true);
+requestAnimationFrame(fitBoardToViewport);
 })();
 </script>
 </body>
