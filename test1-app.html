@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#050a30" name="theme-color"/><title>SHIFT IT! PREMIUM — Found Words and Sequential Taps QA12</title>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#050a30" name="theme-color"/><title>SHIFT IT! PREMIUM — QA16 Focused Word List Review</title>
 <style>
 :root{--premium-ui-font:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--premium-dialog-font:"Arial Rounded MT Bold",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-family:var(--premium-ui-font);color:#fff;background:#040626;font-synthesis:none;--w:min(calc(100vw - 18px),calc(100dvh - 265px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),570px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}button{font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #fff;outline-offset:3px}button:disabled{opacity:.55;cursor:default}
@@ -20,7 +20,7 @@
 .coin-balance{min-width:96px;padding:9px 8px;font-size:clamp(11px,2.8vw,15px);border-color:#ffe59b;background:linear-gradient(180deg,#6948a0 0%,#3c1e83 50%,#1d0b47 100%);box-shadow:inset 0 2px 2px #fff6,0 0 12px #ffbf4a77}.coin-balance b{color:#ffe76a;font-variant-numeric:tabular-nums}.coin-balance[hidden]{display:none}
 .targets{width:100%;flex:none;border:2px solid #76f9ff;border-radius:21px;overflow:hidden;background:linear-gradient(#d0faffef,#c7ecffe6);box-shadow:inset 0 2px #ffffffbe,0 0 14px #1deaff8a,0 7px 18px #06072f88}
 .targets .cap{background:linear-gradient(180deg,#28a6f3 0%,#0b74d6 55%,#093a96 100%);text-align:center;padding:6px 9px;font-size:clamp(17px,4vw,23px);font-weight:1000;letter-spacing:1.5px;text-shadow:0 2px 2px #083c6b}
-.wordlist{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;padding:9px 4px 10px;align-items:center;justify-items:center}.word{position:relative;color:#0a1c67;font-size:clamp(12px,4vw,18px);font-weight:1000;padding:6px 5px;text-align:center;border-radius:999px;white-space:nowrap}.word.done{color:white;box-shadow:inset 0 2px 2px #fffc,0 0 13px var(--glow)}.word[data-word="SUN"].done{background:linear-gradient(#ff85ec,#f41dba);--glow:#ff29d9}.word[data-word="FISH"].done{background:linear-gradient(#d0ff96,#31d75b);--glow:#6eff65;color:#073218}.word[data-word="MOON"].done{background:linear-gradient(#fff9a6,#ffae1d);--glow:#ffdb41;color:#392043}.word[data-word="STAR"].done{background:linear-gradient(#e7b0ff,#7c35ed);--glow:#b971ff}.word[data-word="TREE"].done{background:linear-gradient(#aaffff,#0aa8ff);--glow:#31ffff;color:#002a59}
+.wordlist{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;padding:9px 4px 10px;align-items:center;justify-items:center}.word{position:relative;color:#0a1c67;font-size:clamp(12px,4vw,18px);font-weight:1000;padding:6px 5px;text-align:center;border-radius:999px;white-space:nowrap;transition:color .18s ease}.word.done{color:#7e91a5;background:none;border:0;box-shadow:none;text-shadow:none;text-decoration:none;opacity:1}
 
 .board-frame{width:min(var(--w),100%);aspect-ratio:1;padding:3px;border-radius:17px;border:2px solid #7ef7ff;background:linear-gradient(130deg,#116cb77c 0%,#0a105bb9 57%,#200d7bd3 100%);box-shadow:inset 0 1px #fff7,0 0 0 1px #fff7,0 0 12px #0bffff70,0 12px 29px #040022bf;position:relative;flex:none;touch-action:none;user-select:none}
 .board{width:100%;height:100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));gap:clamp(2px,.5vw,5px);touch-action:none;user-select:none;-webkit-user-select:none}
@@ -32,7 +32,6 @@
 .tile.lifting{animation:letterLift .96s ease-in-out both;animation-delay:var(--delay)}@keyframes letterLift{0%,100%{transform:translateY(0);filter:brightness(1)}38%{transform:translateY(-11px);filter:brightness(1.35)}72%{transform:translateY(-8px);filter:brightness(1.18)}}
 .tile.slow-lift{animation:slowLetterLift 2.95s cubic-bezier(.32,.03,.28,.99) both;transform-origin:center;will-change:transform;z-index:2}@keyframes slowLetterLift{0%,100%{transform:translate3d(0,0,0);filter:brightness(1)}18%{transform:translate3d(0,-6px,0);filter:brightness(1.2)}40%,55%{transform:translate3d(0,-13px,0);filter:brightness(1.45)}82%{transform:translate3d(0,-4px,0);filter:brightness(1.15)}}
 .tile.demo-trace{color:#35134d;text-shadow:0 1px #fff;border-color:#fff4ad;background:radial-gradient(circle at 30% 15%,#fffefa,#ffe96a 32%,#ff9522 72%,#ff3d88);box-shadow:inset 0 3px #fff,0 0 11px #ffe234;z-index:2}
-.word.demo-focus{outline:2px solid #fff1a2;outline-offset:1px;animation:wordDemoFocus 1s ease-in-out infinite alternate}@keyframes wordDemoFocus{from{box-shadow:0 0 7px #fff0a2}to{box-shadow:0 0 17px #ffe83c}}
 
 .pointer{pointer-events:none;position:absolute;z-index:9;width:43px;height:43px;border-radius:50%;border:3px solid #fffac8;background:radial-gradient(circle at 25% 20%,#fff,#fff596 32%,#ffca2c 66%,#ed6818);box-shadow:0 0 19px #ffe449,0 0 34px #ffb21a,0 3px 6px #07002b9e;opacity:0;left:0;top:0;transform:translate(-50%,-50%)}.pointer.show{opacity:1}.pointer:after{content:"";position:absolute;inset:-10px;border:2px solid #ffe890aa;border-radius:50%;animation:pointRing 1s ease-out infinite}@keyframes pointRing{from{transform:scale(.72);opacity:1}to{transform:scale(1.4);opacity:0}}
 .status{height:24px;max-width:94%;flex:none;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(11px,3vw,14px);font-weight:900;text-shadow:0 2px 4px #060424;letter-spacing:.2px}
@@ -84,7 +83,6 @@
 .pointer:after{content:none}
 .pointer-aura{position:absolute;top:11%;left:37%;width:23px;height:23px;border-radius:50%;border:2px solid #fff5a2;background:#ffdf38b3;box-shadow:0 0 13px #ffe33e,0 0 22px #ffe33ebf;animation:handPulse 1.05s ease-in-out infinite alternate}
 @keyframes handPulse{from{transform:scale(.75);opacity:.78}to{transform:scale(1.2);opacity:1}}
-.word.done[data-word]{background:linear-gradient(180deg,var(--found-dark),#111032);color:var(--found-light);border:1.5px solid var(--found-strong);text-shadow:none;box-shadow:inset 0 2px 0 #ffffff36,0 0 14px var(--found-strong)}
 .tile.locked[data-word]{background:radial-gradient(circle at 30% 12%,#ffffff,var(--found-light) 19%,var(--found-strong) 50%,var(--found-dark) 95%);border-color:var(--found-light);color:var(--found-ink);text-shadow:0 1px 1px #0a123477;box-shadow:inset 0 3px 2px #fff9,0 0 13px var(--found-strong);filter:none}
 
 .tile.assist:not(.locked){border-color:#fff5a1;box-shadow:inset 0 3px 2px #fff,0 0 0 2px #ffdf63,0 0 21px #ffec25;animation:letterGlow 1.25s ease-in-out infinite}
@@ -158,15 +156,16 @@
  display:block;margin-top:8px;font-weight:1000;
  font-size:clamp(27px,9.6vw,47px);
  line-height:1.12;letter-spacing:-.65px;white-space:nowrap;
- color:#76ff28;
- background:linear-gradient(180deg,#f3ffe0 0%,#bbff79 14%,#62ff19 38%,#03e722 67%,#007d30 100%);
+ color:#ffdb46;
+ background:linear-gradient(180deg,#fffdea 0%,#fff5a5 14%,#ffdf42 34%,#ffbb00 57%,#b96600 81%,#ffe38a 100%);
  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
- filter:drop-shadow(0 1px 0 #093319) drop-shadow(0 0 6px #64ff34a8);
- animation:greenLetterPulse 1.4s ease-in-out infinite;
+ -webkit-text-stroke:.15px #fff0aa;
+ filter:drop-shadow(0 1px 0 #633000) drop-shadow(0 0 6px #ffc82ea8);
+ animation:goldLetterPulse 1.4s ease-in-out infinite;
 }
-@keyframes greenLetterPulse{
- 0%,100%{transform:scale(1);filter:drop-shadow(0 1px 0 #093319) drop-shadow(0 0 5px #64ff34a8)}
- 50%{transform:scale(1.045);filter:drop-shadow(0 1px 0 #093319) drop-shadow(0 0 11px #68ff3bcc)}
+@keyframes goldLetterPulse{
+ 0%,100%{transform:scale(1);filter:drop-shadow(0 1px 0 #633000) drop-shadow(0 0 5px #ffc82eaa)}
+ 50%{transform:scale(1.045);filter:drop-shadow(0 1px 0 #633000) drop-shadow(0 0 11px #ffd647dd)}
 }
 @media(max-width:350px){.callout.transition-card .final-neon{font-size:clamp(26px,9.2vw,31px);letter-spacing:-.75px}}
 @media(min-width:700px){.callout.transition-card .final-neon{font-size:clamp(26px,3vw,40px)}}
@@ -209,37 +208,14 @@
   .action.pause{--c1:color(display-p3 1 .92 .52);--c2:color(display-p3 .74 .31 .016);--shine:color(display-p3 1 .69 .08)}
   .callout.transition-card{border-color:color(display-p3 .22 1 1)}
   .callout.transition-card .final-neon{
-   background:linear-gradient(180deg,color(display-p3 .91 1 .70),
-    color(display-p3 .55 1 .22) 19%,color(display-p3 .11 1 .025) 45%,
-    color(display-p3 .00 .77 .09) 74%,color(display-p3 .00 .30 .12));
+   background:linear-gradient(180deg,color(display-p3 1 1 .9) 0%,
+    color(display-p3 1 .91 .40) 24%,color(display-p3 1 .68 0) 56%,
+    color(display-p3 .72 .3 0) 82%,color(display-p3 1 .92 .45) 100%);
    -webkit-background-clip:text;background-clip:text;
   }
  }
 }
 
-
-/* TEMPORARY VISUAL REVIEW ONLY: gold typography, unchanged gameplay/layout */
-.callout.transition-card .final-neon {
- color:#ffdb46;
- background:linear-gradient(180deg,#fffdea 0%,#fff5a5 14%,#ffdf42 34%,#ffbb00 57%,#b96600 81%,#ffe38a 100%);
- -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
- -webkit-text-stroke:.15px #fff0aa;
- filter:drop-shadow(0 1px 0 #633000) drop-shadow(0 0 6px #ffc82ea8);
- animation:goldLetterPulse 1.4s ease-in-out infinite;
-}
-@keyframes goldLetterPulse {
- 0%,100% {transform:scale(1);filter:drop-shadow(0 1px 0 #633000) drop-shadow(0 0 5px #ffc82eaa)}
- 50% {transform:scale(1.045);filter:drop-shadow(0 1px 0 #633000) drop-shadow(0 0 11px #ffd647dd)}
-}
-@supports (color:color(display-p3 1 0 0)) {
- @media (color-gamut:p3) {
-  .callout.transition-card .final-neon {
-   background:linear-gradient(180deg,color(display-p3 1 1 .9) 0%,color(display-p3 1 .91 .40) 24%,color(display-p3 1 .68 0) 56%,color(display-p3 .72 .3 0) 82%,color(display-p3 1 .92 .45) 100%);
-   -webkit-background-clip:text;background-clip:text;
-  }
- }
-}
-@media(prefers-reduced-motion:reduce) {.callout.transition-card .final-neon{animation:none;filter:none;transform:none}}
 
 /* REVIEW-ONLY: deep black playfield preserves genuine glossy game tiles and gameplay. */
 .board-frame{
@@ -320,7 +296,7 @@ function guidedShiftBoard(){const b=Array(49).fill(null),p={},locked=new Map();f
  const abc='AAEEEIIOORSTLNCDFGHMPUVBKQY';for(let i=0;i<49;i++)if(!b[i])b[i]=abc[Math.floor(rand()*abc.length)];for(const [idx,ch] of locked)if(b[idx]!==ch)throw Error('Guided SHIFT moved a found letter');for(const w of DEMO_WORDS)if(p[w].map(i=>b[i]).join('')!==w)throw Error('Guided SHIFT word invalid '+w);return {b,p}}
 function draw(){const el=$('board');el.innerHTML='';tiles=board.map((ch,i)=>{const n=document.createElement('div');n.className='tile';n.textContent=ch;n.dataset.index=i;n.setAttribute('role','button');n.setAttribute('aria-label',`Row ${Math.floor(i/7)+1} column ${i%7+1} ${ch}`);el.append(n);return n});paint()}
 function paint(){tiles.forEach((el,i)=>{el.textContent=board[i];el.setAttribute('aria-label',`Row ${Math.floor(i/7)+1} column ${i%7+1}, letter ${board[i]}`);el.classList.toggle('selected',selected.includes(i));el.classList.remove('locked');el.classList.toggle('assist',Boolean(hintedWord&&!found.has(hintedWord)&&paths[hintedWord]?.[0]===i));delete el.dataset.word;for(const w of found)if(paths[w].includes(i)){el.classList.add('locked');el.dataset.word=w;colorVars(el,w);break}})}
-function words(){const root=$('wordList');root.innerHTML='';for(const w of WORDS){let n=document.createElement('span');n.className='word';n.dataset.word=w;n.textContent=w;n.classList.toggle('done',found.has(w));n.setAttribute('aria-label',w+(found.has(w)?', found':', not found'));if(found.has(w))colorVars(n,w);root.append(n)}}
+function words(){const root=$('wordList');root.innerHTML='';for(const w of WORDS){let n=document.createElement('span');n.className='word';n.dataset.word=w;n.textContent=w;n.classList.toggle('done',found.has(w));n.setAttribute('aria-label',w+(found.has(w)?', found':', not found'));root.append(n)}}
 function setCallout(html){const n=$('callout');n.innerHTML=html;n.classList.remove('side','below');n.classList.add('on')}
 function hideCallout(){$('callout').classList.remove('on','side','below')}
 function placeFloatingCallout(x,y,word=''){
@@ -388,8 +364,7 @@ async function demonstrate(word,method){
  const moved=method==='tap'?await guideTapAsync(word):await guideMoveAsync(word,pacing(840));
  if(!moved||!firstRun)return false;
  foundWord(word);hideCallout();
- const n=$('wordList').querySelector(`[data-word="${word}"]`);n?.classList.add('demo-focus');
- introPhase='highlight-'+word.toLowerCase();const ok=await pauseIntro(210);n?.classList.remove('demo-focus');return ok
+ introPhase='highlight-'+word.toLowerCase();return await pauseIntro(260)
 }
 function guideTapAsync(word){return new Promise(resolve=>{
  if(!firstRun||interactive||found.has(word)||paused){resolve(false);return}
@@ -410,8 +385,8 @@ function guideTapAsync(word){return new Promise(resolve=>{
   if(!firstRun||interactive||paused||found.has(word)){clearTap();resolve(false);return}
   if(started===null)started=now;
   const ms=now-started;
-  const tFirstDown=pacing(110),tFirstUp=pacing(320),tTravelStart=pacing(420),tTravelEnd=pacing(880);
-  const tLastDown=pacing(930),tLastUp=pacing(1130),total=pacing(1430);
+  const tFirstDown=pacing(200),tFirstUp=pacing(440),tTravelStart=pacing(690),tTravelEnd=pacing(1390);
+  const tLastDown=pacing(1470),tLastUp=pacing(1740),total=pacing(2170);
   let x=first.x,y=first.y;
   if(ms>=tTravelStart&&ms<tTravelEnd){const f=Math.min(1,(ms-tTravelStart)/(tTravelEnd-tTravelStart));const eased=f*f*(3-2*f);x=first.x+(last.x-first.x)*eased;y=first.y+(last.y-first.y)*eased}
   if(ms>=tTravelEnd){x=last.x;y=last.y}
