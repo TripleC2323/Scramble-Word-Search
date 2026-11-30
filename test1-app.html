@@ -173,68 +173,86 @@
   .word-grid{padding:5px 6px 6px}
   .footer button{font-size:13.5px}
 }
+
+/* QA08: Safari-compatible compositor motion on HTML wrappers, not SVG child transforms. */
+#ambientFx { position:absolute; inset:-6%; width:112%; height:112%; z-index:0; overflow:hidden; pointer-events:none; opacity:1; }
+.wave-ribbon { position:absolute; inset:-1%; transform:translate3d(0,0,0); transform-origin:50% 50%; animation:wave-breathe var(--wave-duration,16s) ease-in-out var(--wave-delay,0s) infinite alternate; will-change:transform; }
+.wave-ribbon:nth-child(2n) { animation-direction:alternate-reverse; }
+.wave-ribbon svg { display:block; width:100%; height:100%; overflow:visible; }
+@keyframes wave-breathe { 0% { transform:translate3d(-6%,-2%,0) scale3d(1.11,.82,1); } 50% { transform:translate3d(0,1%,0) scale3d(.98,1.15,1); } 100% { transform:translate3d(7%,2%,0) scale3d(.89,.91,1); } }
+/* Four-ray crosses, not round dots. An isolated short flash occurs at a different time for each star. */
+.twinkle-star { position:absolute;display:block; width:var(--glint-size,11px);height:var(--glint-size,11px); opacity:.09; pointer-events:none; animation:glint var(--glint-duration,6s) ease-in-out var(--glint-delay,0s) infinite; }
+.twinkle-star::before,.twinkle-star::after { content:""; position:absolute; pointer-events:none; display:block; }
+.twinkle-star::before {left:0;right:0;top:calc(50% - .75px);height:1.5px;background:linear-gradient(90deg,transparent,var(--glint-color,#f3ffff) 45%,#fff 50%,var(--glint-color,#f3ffff) 55%,transparent);}
+.twinkle-star::after {top:0;bottom:0;left:calc(50% - .75px);width:1.5px;background:linear-gradient(180deg,transparent,var(--glint-color,#f3ffff) 45%,#fff 50%,var(--glint-color,#f3ffff) 55%,transparent);}
+@keyframes glint {0%,28%,67%,100%{opacity:.09}44%{opacity:.13}49%{opacity:.94}55%{opacity:.24}}
+/* The tutorial guide is essential instruction, and uses a single transform-based path. */
+#gesture { display:block!important; width:40px;height:40px;left:0;top:0; opacity:0; transform:translate3d(var(--assist-start-x,0px),var(--assist-start-y,0px),0) translate(-50%,-50%); }
+#gesture.guiding { opacity:1; animation:guide-sweep 2.75s cubic-bezier(.25,.1,.75,.9) infinite both; }
+@keyframes guide-sweep {
+  0%,8% { opacity:.48; transform:translate3d(var(--assist-start-x,0px),var(--assist-start-y,0px),0) translate(-50%,-50%) scale(.90); }
+  18% { opacity:1; }
+  71% { opacity:1; transform:translate3d(var(--assist-end-x,0px),var(--assist-end-y,0px),0) translate(-50%,-50%) scale(1); }
+  87% { opacity:.95; transform:translate3d(var(--assist-end-x,0px),var(--assist-end-y,0px),0) translate(-50%,-50%) scale(1); }
+  100% { opacity:0; transform:translate3d(var(--assist-end-x,0px),var(--assist-end-y,0px),0) translate(-50%,-50%) scale(.95); }
+}
+/* Step 4: pulse the actual instruction-window Difficulty bubble, not the removed header button. */
+.coach-action.blink { animation:difficulty-attention 1.25s ease-in-out infinite; transform-origin:center; }
+@keyframes difficulty-attention { 0%,100%{transform:scale(1);filter:brightness(1);box-shadow:inset 0 2px #fff,0 3px #8e2152,0 0 13px #ffe86999}50%{transform:scale(1.055);filter:brightness(1.16);box-shadow:inset 0 2px #fff,0 3px #8e2152,0 0 22px #fff078,0 0 37px #ffbf30b9}}
+/* Reduced motion: preserve the essential slowly moving instructional guide, limit decorative travel. */
+@media (prefers-reduced-motion: reduce) {
+  .wave-ribbon {animation:wave-gentle 23s ease-in-out var(--wave-delay,0s) infinite alternate!important;}
+  @keyframes wave-gentle {from{transform:translate3d(-1.5%,0,0) scale3d(1.015,.985,1)}to{transform:translate3d(1.5%,0,0) scale3d(.985,1.015,1)}}
+  .twinkle-star {animation:glint 9s ease-in-out var(--glint-delay,0s) infinite!important}
+  #gesture.guiding {animation:guide-sweep 3.8s ease-in-out infinite both!important;opacity:1!important;left:0!important;top:0!important;}
+  .coach-action.blink { animation:difficulty-attention 1.8s ease-in-out infinite!important; }
+}
 </style>
 </head>
 <body>
 <div id="world">
- <svg id="ambientFx" viewBox="0 0 1000 1800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-  <g class="energy-wave cya" style="--wave-duration:13.5s">
-  <path d="M-170 280 C130 40 280 540 510 290 S890 110 1170 310" fill="none" stroke="#00edff" stroke-width="28" opacity=".16" stroke-linecap="round"/>
-  <path d="M-170 280 C130 40 280 540 510 290 S890 110 1170 310" fill="none" stroke="#00edff" stroke-width="3.7" opacity=".86" stroke-linecap="round"/>
-  </g>
-  <g class="energy-wave vio" style="--wave-duration:11.5s">
-  <path d="M-140 610 C170 870 360 300 600 590 S920 840 1140 500" fill="none" stroke="#f837ff" stroke-width="28" opacity=".16" stroke-linecap="round"/>
-  <path d="M-140 610 C170 870 360 300 600 590 S920 840 1140 500" fill="none" stroke="#f837ff" stroke-width="3.7" opacity=".86" stroke-linecap="round"/>
-  </g>
-  <g class="energy-wave blu" style="--wave-duration:15.4s">
-  <path d="M-150 990 C130 680 360 1240 610 1010 S920 750 1170 1110" fill="none" stroke="#167aff" stroke-width="28" opacity=".16" stroke-linecap="round"/>
-  <path d="M-150 990 C130 680 360 1240 610 1010 S920 750 1170 1110" fill="none" stroke="#167aff" stroke-width="3.7" opacity=".86" stroke-linecap="round"/>
-  </g>
-  <g class="energy-wave gol" style="--wave-duration:12.7s">
-  <path d="M-160 1350 C130 1600 390 1060 620 1370 S890 1570 1170 1320" fill="none" stroke="#41f9f0" stroke-width="28" opacity=".16" stroke-linecap="round"/>
-  <path d="M-160 1350 C130 1600 390 1060 620 1370 S890 1570 1170 1320" fill="none" stroke="#41f9f0" stroke-width="3.7" opacity=".86" stroke-linecap="round"/>
-  </g>
-  <g class="energy-wave pin" style="--wave-duration:17.2s">
-  <path d="M-160 1600 C180 1440 370 1900 610 1580 S900 1310 1170 1640" fill="none" stroke="#ff40ca" stroke-width="28" opacity=".16" stroke-linecap="round"/>
-  <path d="M-160 1600 C180 1440 370 1900 610 1580 S900 1310 1170 1640" fill="none" stroke="#ff40ca" stroke-width="3.7" opacity=".86" stroke-linecap="round"/>
-  </g>
-  <circle class="ambient-star" cx="35.0" cy="335.7" r="1.8" fill="#fff" style="--star-delay:-0.00s;--star-duration:2.3s"/>
-  <circle class="ambient-star" cx="609.77" cy="988.86" r="2.45" fill="#81ebff" style="--star-delay:-0.41s;--star-duration:3.0s"/>
-  <circle class="ambient-star" cx="254.54" cy="1642.02" r="3.1" fill="#ffcff8" style="--star-delay:-0.82s;--star-duration:3.7s"/>
-  <circle class="ambient-star" cx="829.31" cy="585.19" r="3.75" fill="#fff3ad" style="--star-delay:-1.23s;--star-duration:4.4s"/>
-  <circle class="ambient-star" cx="474.09" cy="1238.35" r="1.8" fill="#fff" style="--star-delay:-1.64s;--star-duration:5.1s"/>
-  <circle class="ambient-star" cx="118.86" cy="181.51" r="2.45" fill="#81ebff" style="--star-delay:-2.05s;--star-duration:5.8s"/>
-  <circle class="ambient-star" cx="693.63" cy="834.67" r="3.1" fill="#ffcff8" style="--star-delay:-2.46s;--star-duration:2.3s"/>
-  <circle class="ambient-star" cx="338.4" cy="1487.83" r="3.75" fill="#fff3ad" style="--star-delay:-2.87s;--star-duration:3.0s"/>
-  <circle class="ambient-star" cx="913.17" cy="431.0" r="1.8" fill="#fff" style="--star-delay:-3.28s;--star-duration:3.7s"/>
-  <circle class="ambient-star" cx="557.94" cy="1084.16" r="2.45" fill="#81ebff" style="--star-delay:-3.69s;--star-duration:4.4s"/>
-  <circle class="ambient-star" cx="202.72" cy="1737.32" r="3.1" fill="#ffcff8" style="--star-delay:-4.10s;--star-duration:5.1s"/>
-  <circle class="ambient-star" cx="777.49" cy="680.48" r="3.75" fill="#fff3ad" style="--star-delay:-4.51s;--star-duration:5.8s"/>
-  <circle class="ambient-star" cx="422.26" cy="1333.64" r="1.8" fill="#fff" style="--star-delay:-4.92s;--star-duration:2.3s"/>
-  <circle class="ambient-star" cx="67.03" cy="276.8" r="2.45" fill="#81ebff" style="--star-delay:-5.33s;--star-duration:3.0s"/>
-  <circle class="ambient-star" cx="641.8" cy="929.97" r="3.1" fill="#ffcff8" style="--star-delay:-5.74s;--star-duration:3.7s"/>
-  <circle class="ambient-star" cx="286.57" cy="1583.13" r="3.75" fill="#fff3ad" style="--star-delay:-6.15s;--star-duration:4.4s"/>
-  <circle class="ambient-star" cx="861.35" cy="526.29" r="1.8" fill="#fff" style="--star-delay:-6.56s;--star-duration:5.1s"/>
-  <circle class="ambient-star" cx="506.12" cy="1179.45" r="2.45" fill="#81ebff" style="--star-delay:-6.97s;--star-duration:5.8s"/>
-  <circle class="ambient-star" cx="150.89" cy="122.61" r="3.1" fill="#ffcff8" style="--star-delay:-7.38s;--star-duration:2.3s"/>
-  <circle class="ambient-star" cx="725.66" cy="775.78" r="3.75" fill="#fff3ad" style="--star-delay:-7.79s;--star-duration:3.0s"/>
-  <circle class="ambient-star" cx="370.43" cy="1428.94" r="1.8" fill="#fff" style="--star-delay:-8.20s;--star-duration:3.7s"/>
-  <circle class="ambient-star" cx="945.2" cy="372.1" r="2.45" fill="#81ebff" style="--star-delay:-8.61s;--star-duration:4.4s"/>
-  <circle class="ambient-star" cx="589.98" cy="1025.26" r="3.1" fill="#ffcff8" style="--star-delay:-9.02s;--star-duration:5.1s"/>
-  <circle class="ambient-star" cx="234.75" cy="1678.42" r="3.75" fill="#fff3ad" style="--star-delay:-9.43s;--star-duration:5.8s"/>
-  <circle class="ambient-star" cx="809.52" cy="621.59" r="1.8" fill="#fff" style="--star-delay:-9.84s;--star-duration:2.3s"/>
-  <circle class="ambient-star" cx="454.29" cy="1274.75" r="2.45" fill="#81ebff" style="--star-delay:-10.25s;--star-duration:3.0s"/>
-  <circle class="ambient-star" cx="99.06" cy="217.91" r="3.1" fill="#ffcff8" style="--star-delay:-10.66s;--star-duration:3.7s"/>
-  <circle class="ambient-star" cx="673.83" cy="871.07" r="3.75" fill="#fff3ad" style="--star-delay:-11.07s;--star-duration:4.4s"/>
-  <circle class="ambient-star" cx="318.61" cy="1524.23" r="1.8" fill="#fff" style="--star-delay:-11.48s;--star-duration:5.1s"/>
-  <circle class="ambient-star" cx="893.38" cy="467.39" r="2.45" fill="#81ebff" style="--star-delay:-11.89s;--star-duration:5.8s"/>
-  <circle class="ambient-star" cx="538.15" cy="1120.56" r="3.1" fill="#ffcff8" style="--star-delay:-12.30s;--star-duration:2.3s"/>
-  <circle class="ambient-star" cx="182.92" cy="63.72" r="3.75" fill="#fff3ad" style="--star-delay:-12.71s;--star-duration:3.0s"/>
-  <circle class="ambient-star" cx="757.69" cy="716.88" r="1.8" fill="#fff" style="--star-delay:-13.12s;--star-duration:3.7s"/>
-  <circle class="ambient-star" cx="402.46" cy="1370.04" r="2.45" fill="#81ebff" style="--star-delay:-13.53s;--star-duration:4.4s"/>
-  <circle class="ambient-star" cx="47.23" cy="313.2" r="3.1" fill="#ffcff8" style="--star-delay:-13.94s;--star-duration:5.1s"/>
-  <circle class="ambient-star" cx="622.01" cy="966.37" r="3.75" fill="#fff3ad" style="--star-delay:-14.35s;--star-duration:5.8s"/>
-  </svg><div id="light-veil"></div>
+ <div id="ambientFx" aria-hidden="true">
+ <div class="wave-ribbon wave-cyan" style="--wave-duration:14.8s;--wave-delay:-3.1s"><svg viewBox="0 0 1000 1800" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true"><path d="M-170 280 C130 40 280 540 510 290 S890 110 1170 310" fill="none" stroke="#00edff" stroke-width="38" opacity=".22" stroke-linecap="round"/><path d="M-170 280 C130 40 280 540 510 290 S890 110 1170 310" fill="none" stroke="#00edff" stroke-width="4.2" opacity=".95" stroke-linecap="round"/></svg></div>
+ <div class="wave-ribbon wave-magenta" style="--wave-duration:17.4s;--wave-delay:-8.2s"><svg viewBox="0 0 1000 1800" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true"><path d="M-140 610 C170 870 360 300 600 590 S920 840 1140 500" fill="none" stroke="#f837ff" stroke-width="38" opacity=".22" stroke-linecap="round"/><path d="M-140 610 C170 870 360 300 600 590 S920 840 1140 500" fill="none" stroke="#f837ff" stroke-width="4.2" opacity=".95" stroke-linecap="round"/></svg></div>
+ <div class="wave-ribbon wave-blue" style="--wave-duration:19.5s;--wave-delay:-5.4s"><svg viewBox="0 0 1000 1800" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true"><path d="M-150 990 C130 680 360 1240 610 1010 S920 750 1170 1110" fill="none" stroke="#167aff" stroke-width="38" opacity=".22" stroke-linecap="round"/><path d="M-150 990 C130 680 360 1240 610 1010 S920 750 1170 1110" fill="none" stroke="#167aff" stroke-width="4.2" opacity=".95" stroke-linecap="round"/></svg></div>
+ <div class="wave-ribbon wave-mint" style="--wave-duration:16.7s;--wave-delay:-11.0s"><svg viewBox="0 0 1000 1800" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true"><path d="M-160 1350 C130 1600 390 1060 620 1370 S890 1570 1170 1320" fill="none" stroke="#41f9f0" stroke-width="38" opacity=".22" stroke-linecap="round"/><path d="M-160 1350 C130 1600 390 1060 620 1370 S890 1570 1170 1320" fill="none" stroke="#41f9f0" stroke-width="4.2" opacity=".95" stroke-linecap="round"/></svg></div>
+ <div class="wave-ribbon wave-pink" style="--wave-duration:20.2s;--wave-delay:-2.1s"><svg viewBox="0 0 1000 1800" preserveAspectRatio="xMidYMid slice" focusable="false" aria-hidden="true"><path d="M-160 1600 C180 1440 370 1900 610 1580 S900 1310 1170 1640" fill="none" stroke="#ff40ca" stroke-width="38" opacity=".22" stroke-linecap="round"/><path d="M-160 1600 C180 1440 370 1900 610 1580 S900 1310 1170 1640" fill="none" stroke="#ff40ca" stroke-width="4.2" opacity=".95" stroke-linecap="round"/></svg></div>
+ <span class="twinkle-star" style="left:85.09%;top:89.62%;--glint-size:15px;--glint-duration:8.79s;--glint-delay:-4.57s;--glint-color:#e9fcff"></span>
+ <span class="twinkle-star" style="left:67.69%;top:48.81%;--glint-size:9px;--glint-duration:6.00s;--glint-delay:-2.59s;--glint-color:#a8edff"></span>
+ <span class="twinkle-star" style="left:73.77%;top:74.19%;--glint-size:14px;--glint-duration:6.78s;--glint-delay:-3.69s;--glint-color:#ffdbaa"></span>
+ <span class="twinkle-star" style="left:39.60%;top:72.45%;--glint-size:13px;--glint-duration:8.19s;--glint-delay:-5.91s;--glint-color:#fbd0ff"></span>
+ <span class="twinkle-star" style="left:80.14%;top:62.92%;--glint-size:9px;--glint-duration:7.54s;--glint-delay:-8.09s;--glint-color:#e9fcff"></span>
+ <span class="twinkle-star" style="left:31.39%;top:64.46%;--glint-size:9px;--glint-duration:4.96s;--glint-delay:-6.60s;--glint-color:#a8edff"></span>
+ <span class="twinkle-star" style="left:54.36%;top:94.57%;--glint-size:10px;--glint-duration:4.50s;--glint-delay:-6.50s;--glint-color:#ffdbaa"></span>
+ <span class="twinkle-star" style="left:55.24%;top:85.05%;--glint-size:14px;--glint-duration:9.45s;--glint-delay:-6.62s;--glint-color:#fbd0ff"></span>
+ <span class="twinkle-star" style="left:94.66%;top:92.16%;--glint-size:12px;--glint-duration:7.30s;--glint-delay:-11.35s;--glint-color:#e9fcff"></span>
+ <span class="twinkle-star" style="left:26.88%;top:80.35%;--glint-size:14px;--glint-duration:5.97s;--glint-delay:-11.60s;--glint-color:#a8edff"></span>
+ <span class="twinkle-star" style="left:9.50%;top:68.65%;--glint-size:11px;--glint-duration:9.05s;--glint-delay:-9.56s;--glint-color:#ffdbaa"></span>
+ <span class="twinkle-star" style="left:94.25%;top:7.90%;--glint-size:11px;--glint-duration:8.04s;--glint-delay:-8.42s;--glint-color:#fbd0ff"></span>
+ <span class="twinkle-star" style="left:3.29%;top:61.71%;--glint-size:11px;--glint-duration:7.68s;--glint-delay:-10.17s;--glint-color:#e9fcff"></span>
+ <span class="twinkle-star" style="left:94.76%;top:13.85%;--glint-size:10px;--glint-duration:4.16s;--glint-delay:-12.30s;--glint-color:#a8edff"></span>
+ <span class="twinkle-star" style="left:74.95%;top:6.15%;--glint-size:10px;--glint-duration:5.13s;--glint-delay:-14.93s;--glint-color:#ffdbaa"></span>
+ <span class="twinkle-star" style="left:60.03%;top:58.43%;--glint-size:12px;--glint-duration:7.03s;--glint-delay:-14.24s;--glint-color:#fbd0ff"></span>
+ <span class="twinkle-star" style="left:75.51%;top:40.33%;--glint-size:15px;--glint-duration:4.64s;--glint-delay:-16.70s;--glint-color:#e9fcff"></span>
+ <span class="twinkle-star" style="left:9.40%;top:87.14%;--glint-size:15px;--glint-duration:4.66s;--glint-delay:-14.75s;--glint-color:#a8edff"></span>
+ <span class="twinkle-star" style="left:18.30%;top:76.77%;--glint-size:10px;--glint-duration:7.59s;--glint-delay:-14.22s;--glint-color:#ffdbaa"></span>
+ <span class="twinkle-star" style="left:45.93%;top:68.00%;--glint-size:9px;--glint-duration:9.27s;--glint-delay:-16.47s;--glint-color:#fbd0ff"></span>
+ <span class="twinkle-star" style="left:61.18%;top:61.92%;--glint-size:13px;--glint-duration:8.53s;--glint-delay:-17.05s;--glint-color:#e9fcff"></span>
+ <span class="twinkle-star" style="left:15.58%;top:86.47%;--glint-size:13px;--glint-duration:6.64s;--glint-delay:-16.28s;--glint-color:#a8edff"></span>
+ <span class="twinkle-star" style="left:63.42%;top:17.89%;--glint-size:10px;--glint-duration:7.85s;--glint-delay:-19.83s;--glint-color:#ffdbaa"></span>
+ <span class="twinkle-star" style="left:68.93%;top:78.00%;--glint-size:15px;--glint-duration:9.86s;--glint-delay:-21.23s;--glint-color:#fbd0ff"></span>
+ <span class="twinkle-star" style="left:67.81%;top:22.51%;--glint-size:13px;--glint-duration:9.60s;--glint-delay:-19.25s;--glint-color:#e9fcff"></span>
+ <span class="twinkle-star" style="left:96.15%;top:90.88%;--glint-size:15px;--glint-duration:5.11s;--glint-delay:-21.24s;--glint-color:#a8edff"></span>
+ <span class="twinkle-star" style="left:97.67%;top:83.79%;--glint-size:13px;--glint-duration:7.87s;--glint-delay:-22.61s;--glint-color:#ffdbaa"></span>
+ <span class="twinkle-star" style="left:9.88%;top:45.47%;--glint-size:11px;--glint-duration:7.81s;--glint-delay:-19.21s;--glint-color:#fbd0ff"></span>
+ <span class="twinkle-star" style="left:68.42%;top:94.58%;--glint-size:12px;--glint-duration:5.71s;--glint-delay:-20.09s;--glint-color:#e9fcff"></span>
+ <span class="twinkle-star" style="left:62.72%;top:54.32%;--glint-size:15px;--glint-duration:7.98s;--glint-delay:-20.62s;--glint-color:#a8edff"></span>
+ <span class="twinkle-star" style="left:78.23%;top:21.78%;--glint-size:15px;--glint-duration:8.04s;--glint-delay:-22.09s;--glint-color:#ffdbaa"></span>
+ <span class="twinkle-star" style="left:8.60%;top:68.91%;--glint-size:14px;--glint-duration:5.87s;--glint-delay:-25.49s;--glint-color:#fbd0ff"></span>
+ <span class="twinkle-star" style="left:10.05%;top:65.74%;--glint-size:13px;--glint-duration:6.34s;--glint-delay:-24.20s;--glint-color:#e9fcff"></span>
+ <span class="twinkle-star" style="left:18.10%;top:7.28%;--glint-size:11px;--glint-duration:9.64s;--glint-delay:-26.29s;--glint-color:#a8edff"></span>
+ <span class="twinkle-star" style="left:10.63%;top:62.99%;--glint-size:10px;--glint-duration:4.86s;--glint-delay:-24.48s;--glint-color:#ffdbaa"></span>
+ </div><div id="light-veil"></div>
  <div class="app">
   <header class="top">
    <div class="demo-label">TUTORIAL</div>
@@ -390,7 +408,7 @@ function showGesture(){
  dot.style.setProperty('--assist-start-y',pts[0].y.toFixed(1)+'px');
  dot.style.setProperty('--assist-end-x',pts.at(-1).x.toFixed(1)+'px');
  dot.style.setProperty('--assist-end-y',pts.at(-1).y.toFixed(1)+'px');
- dot.style.left=pts[0].x+'px';dot.style.top=pts[0].y+'px';
+ dot.style.left='0px';dot.style.top='0px';
  // Force only this element's animation to restart, not the entire board.
  void dot.offsetWidth;
  dot.classList.add('guiding');
@@ -422,6 +440,7 @@ $('startBtn').addEventListener('click',()=>{tutorialSkipped=true;if(shiftTick)cl
 function restart(){if(shiftTick)clearInterval(shiftTick);shiftTick=null;shiftTimeouts.forEach(clearTimeout);shiftTimeouts=[];clearGesture();shifting=false;selected=[];found=new Set();stage=0;tutorialSkipped=false;sessionSeed=91421+seq++*347;board=initialBoard();$('skipBtn').disabled=false;$('skipBtn').textContent='SKIP';$('winSheet').hidden=true;drawBoard();render();syncScreenWake(true);}
 
 window.__shiftWakeQA={get status(){return wake.status},get requests(){return wake.requests},get lastError(){return wake.lastError},get active(){return !!wake.sentinel && !wake.sentinel.released},get pending(){return !!wake.pending},sync:syncScreenWake,release:releaseScreenWake};
+window.__shiftMotionQA={get reduce(){return reduce.matches},get guide(){return $('gesture').getBoundingClientRect().toJSON()},get waves(){return [...document.querySelectorAll('.wave-ribbon')].map(e=>getComputedStyle(e).transform)},get stars(){return [...document.querySelectorAll('.twinkle-star')].map(e=>getComputedStyle(e).opacity)},get pulse(){return getComputedStyle($('difficultyBtn')).animationName}};
 window.__shiftTutorialQA={get step(){return stage},get found(){return [...found]},get paths(){return JSON.parse(JSON.stringify(paths))},get board(){return [...board]},get selectedMode(){return mode},get skipped(){return tutorialSkipped}};
 window.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('modeSheet').hidden)closeMode()});
 window.addEventListener('resize',()=>scheduleAssist(250),{passive:true});
