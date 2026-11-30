@@ -360,9 +360,84 @@ window.addEventListener('pageshow',()=>syncScreenWake(true));
 document.addEventListener('pointerdown',()=>acquireScreenWake(),{capture:true,passive:true});
 document.addEventListener('keydown',()=>acquireScreenWake(),{capture:true});
 
-let soundCtx=null;
-function audio(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;if(!soundCtx)soundCtx=new AC();if(soundCtx.state==='suspended')soundCtx.resume().catch(()=>{});return soundCtx}catch(e){return null}}
-function chirp(freq=520,sec=.09,vol=.028,type='sine'){if(!soundOn)return;const ctx=audio();if(!ctx)return;const t=ctx.currentTime+.005,osc=ctx.createOscillator(),g=ctx.createGain();osc.type=type;osc.frequency.setValueAtTime(freq,t);osc.frequency.exponentialRampToValueAtTime(freq*1.19,t+sec*.63);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+sec);osc.connect(g).connect(ctx.destination);osc.start(t);osc.stop(t+sec+.01)}
+/* iPhone / WebKit: Web Audio must be unlocked by a REAL user gesture.
+   Do not create+resume the context only from a delayed sound timer.
+   Safari may also place a running context in the 'interrupted' state. */
+let soundCtx=null, soundQueue=[], audioUnlocks=0, audioStarts=0, audioLastError='', audioResumePending=null;
+function audio(){
+  if(soundCtx)return soundCtx;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC){audioLastError='Web Audio unavailable';return null}
+    soundCtx=new AC();
+    soundCtx.addEventListener?.('statechange',()=>{if(soundCtx.state==='running')flushSounds()});
+    return soundCtx;
+  }catch(err){audioLastError=String(err);return null}
+}
+function playSoundNow(ctx, freq, sec, vol, type){
+  try{
+    const t=ctx.currentTime+.006,osc=ctx.createOscillator(),g=ctx.createGain();
+    osc.type=type;
+    osc.frequency.setValueAtTime(freq,t);
+    osc.frequency.exponentialRampToValueAtTime(freq*1.19,t+sec*.63);
+    g.gain.setValueAtTime(.0001,t);
+    g.gain.exponentialRampToValueAtTime(vol,t+.015);
+    g.gain.exponentialRampToValueAtTime(.0001,t+sec);
+    osc.connect(g);g.connect(ctx.destination);osc.start(t);osc.stop(t+sec+.01);
+    audioStarts++;
+  }catch(err){audioLastError=String(err)}
+}
+function flushSounds(){
+  if(!soundOn||!soundCtx||soundCtx.state!=='running')return;
+  const now=Date.now(),queue=soundQueue.splice(0);
+  for(const s of queue)if(now-s.at<1600)playSoundNow(soundCtx,s.freq,s.sec,s.vol,s.type);
+}
+function unlockAudio(){
+  if(!soundOn)return;
+  const ctx=audio();if(!ctx)return;
+  audioUnlocks++;
+  if(ctx.state==='running'){flushSounds();return}
+  // A zero-gain oscillator is started synchronously inside touch/click/keydown.
+  // This avoids requiring a second user action (such as REPLAY) on WebKit.
+  try{
+    const osc=ctx.createOscillator(),gain=ctx.createGain();
+    gain.gain.setValueAtTime(0,ctx.currentTime);
+    osc.connect(gain);gain.connect(ctx.destination);
+    osc.start();osc.stop(ctx.currentTime+.02);
+  }catch(err){audioLastError=String(err)}
+  try{
+    const pending=ctx.resume();
+    if(pending&&typeof pending.then==='function'){
+      audioResumePending=pending;
+      pending.then(()=>{if(audioResumePending===pending)audioResumePending=null;flushSounds()},err=>{
+        if(audioResumePending===pending)audioResumePending=null;
+        audioLastError=String(err);
+      });
+    }else flushSounds();
+  }catch(err){audioLastError=String(err)}
+}
+// iPhone Chrome and Safari both use WebKit. Keep native gestures so a first
+// board touch, button tap, or keyboard press can activate audio immediately.
+for(const event of ['pointerdown','touchend','click'])
+  document.addEventListener(event,unlockAudio,{capture:true,passive:true});
+document.addEventListener('keydown',unlockAudio,{capture:true});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)soundQueue=[];
+  else if(soundCtx?.state==='running')flushSounds();
+});
+window.addEventListener('pageshow',()=>{
+  if(soundCtx?.state==='running')flushSounds();
+});
+function chirp(freq=520,sec=.09,vol=.028,type='sine'){
+  if(!soundOn)return;
+  const ctx=audio();if(!ctx)return;
+  if(ctx.state==='running'){playSoundNow(ctx,freq,sec,vol,type);return}
+  // Do not lose the first word-select / found-word sound while resume settles.
+  soundQueue.push({freq,sec,vol,type,at:Date.now()});
+  if(soundQueue.length>24)soundQueue.shift();
+  // Actual unlock is performed by the capture listeners above. A timer alone
+  // must not be relied upon to satisfy iOS autoplay restrictions.
+}
 function soundFound(){[523.25,659.25,783.99].forEach((f,i)=>setTimeout(()=>chirp(f,.24,.038,'triangle'),i*75))}
 function soundShift(){[235,208,178,296].forEach((f,i)=>setTimeout(()=>chirp(f,.23,.025,'sawtooth'),i*125))}
 function toast(text){const el=$('toast');el.textContent=text;el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),1850)}
@@ -437,8 +512,9 @@ $('difficultyBtn').addEventListener('click',openMode);$('modeClose').addEventLis
 $('skipBtn').addEventListener('click',()=>{tutorialSkipped=true;if(shiftTick)clearInterval(shiftTick);shiftTick=null;shiftTimeouts.forEach(clearTimeout);shiftTimeouts=[];clearGesture();shifting=false;tiles.forEach(t=>t.classList.remove('shifting'));selected=[];$('skipBtn').textContent='SKIPPED';$('skipBtn').disabled=true;showCoach();renderWords();applyBoardStyles();toast('TUTORIAL SKIPPED — FREE PLAY')});
 $('replayBtn').addEventListener('click',()=>restart());$('againBtn').addEventListener('click',()=>{$('winSheet').hidden=true;restart()});
 $('startBtn').addEventListener('click',()=>{tutorialSkipped=true;if(shiftTick)clearInterval(shiftTick);shiftTick=null;shiftTimeouts.forEach(clearTimeout);shiftTimeouts=[];clearGesture();shifting=false;tiles.forEach(t=>t.classList.remove('shifting'));selected=[];$('skipBtn').textContent='STARTED';$('skipBtn').disabled=true;stage=4;render();toast('START LEVEL 1')});
-function restart(){if(shiftTick)clearInterval(shiftTick);shiftTick=null;shiftTimeouts.forEach(clearTimeout);shiftTimeouts=[];clearGesture();shifting=false;selected=[];found=new Set();stage=0;tutorialSkipped=false;sessionSeed=91421+seq++*347;board=initialBoard();$('skipBtn').disabled=false;$('skipBtn').textContent='SKIP';$('winSheet').hidden=true;drawBoard();render();syncScreenWake(true);}
+function restart(){soundQueue.length=0;if(shiftTick)clearInterval(shiftTick);shiftTick=null;shiftTimeouts.forEach(clearTimeout);shiftTimeouts=[];clearGesture();shifting=false;selected=[];found=new Set();stage=0;tutorialSkipped=false;sessionSeed=91421+seq++*347;board=initialBoard();$('skipBtn').disabled=false;$('skipBtn').textContent='SKIP';$('winSheet').hidden=true;drawBoard();render();syncScreenWake(true);}
 
+window.__shiftAudioQA={get state(){return soundCtx?.state||'uninitialized'},get unlocks(){return audioUnlocks},get played(){return audioStarts},get pending(){return soundQueue.length},get error(){return audioLastError}};
 window.__shiftWakeQA={get status(){return wake.status},get requests(){return wake.requests},get lastError(){return wake.lastError},get active(){return !!wake.sentinel && !wake.sentinel.released},get pending(){return !!wake.pending},sync:syncScreenWake,release:releaseScreenWake};
 window.__shiftMotionQA={get reduce(){return reduce.matches},get guide(){return $('gesture').getBoundingClientRect().toJSON()},get waves(){return [...document.querySelectorAll('.wave-ribbon')].map(e=>getComputedStyle(e).transform)},get stars(){return [...document.querySelectorAll('.twinkle-star')].map(e=>getComputedStyle(e).opacity)},get pulse(){return getComputedStyle($('difficultyBtn')).animationName}};
 window.__shiftTutorialQA={get step(){return stage},get found(){return [...found]},get paths(){return JSON.parse(JSON.stringify(paths))},get board(){return [...board]},get selectedMode(){return mode},get skipped(){return tutorialSkipped}};
