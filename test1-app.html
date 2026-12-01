@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#050a30" name="theme-color"/><title>SHIFT IT! PREMIUM — QA19 Retina Portrait Scenery Review</title>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><meta content="#050a30" name="theme-color"/><title>SHIFT IT! PREMIUM — QA20 Ambient Theme Motion Review</title>
 <style>
 :root{--premium-ui-font:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--premium-dialog-font:"Arial Rounded MT Bold",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-family:var(--premium-ui-font);color:#fff;background:#040626;font-synthesis:none;--w:min(calc(100vw - 18px),calc(100dvh - 265px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),570px)}
 *{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}button{font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #fff;outline-offset:3px}button:disabled{opacity:.55;cursor:default}
@@ -11,6 +11,37 @@
 .stars{position:absolute;top:0;left:0;width:100%;height:clamp(84px,20dvh,180px);z-index:-2;pointer-events:none;overflow:hidden}.star{position:absolute;width:3px;height:3px;background:#fff;border-radius:20%;filter:drop-shadow(0 0 5px #8ff);animation:twinkle var(--d) ease-in-out infinite;animation-delay:var(--delay)}.star:before,.star:after{content:"";position:absolute;top:50%;left:50%;background:linear-gradient(90deg,transparent,#fff,transparent);transform:translate(-50%,-50%)}.star:before{width:12px;height:1px}.star:after{width:1px;height:12px}@keyframes twinkle{0%,100%{opacity:.06;transform:scale(.4)}45%{opacity:1;transform:scale(1.3)}}
 /* Sky-only stars; no decorative neon ribbons behind the puzzle. */
 .world.theme-two .stars{display:none}
+
+/* QA20: ambient theme motion. Keep movement slow and low-amplitude so the scene feels alive without distracting from gameplay. */
+.scenery{overflow:hidden}
+.world:not(.theme-two) .scenery::before{
+  content:"";position:absolute;left:-4%;right:-4%;bottom:-3%;height:41%;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(181,232,255,.04) 24%,rgba(255,255,255,.12) 55%,rgba(37,82,140,.08) 100%),
+    repeating-radial-gradient(ellipse at 50% 100%,rgba(255,255,255,.16) 0 1.1px,rgba(255,255,255,0) 1.2px 14px);
+  background-size:100% 100%,180% 28%;
+  background-position:center bottom,0% 100%;
+  opacity:.28;filter:blur(.45px);mix-blend-mode:screen;
+  mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.18) 10%,black 35%,black 100%);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.18) 10%,black 35%,black 100%);
+  animation:waterRippleDrift 26s linear infinite,waterRipplePulse 11s ease-in-out infinite alternate;
+}
+@keyframes waterRippleDrift{
+  from{background-position:center bottom,0% 100%}
+  to{background-position:center bottom,165% 100%}
+}
+@keyframes waterRipplePulse{
+  from{transform:translate3d(0,0,0) scaleY(1);opacity:.2}
+  to{transform:translate3d(0,-1.1%,0) scaleY(1.025);opacity:.34}
+}
+.world.theme-two .scenery{animation:themeTwoSceneDrift 24s ease-in-out infinite alternate}
+@keyframes themeTwoSceneDrift{
+  from{transform:translate3d(0,0,0) scale(1)}
+  to{transform:translate3d(0,-0.65%,0) scale(1.012)}
+}
+@media (prefers-reduced-motion: reduce){
+  .aurora,.star,.world.theme-two .scenery,.world:not(.theme-two) .scenery::before{animation:none!important}
+}
 .shell{width:min(100%,760px);height:100%;margin:0 auto;padding:max(env(safe-area-inset-top),6px) 9px max(env(safe-area-inset-bottom),8px);display:flex;flex-direction:column;align-items:center;gap:7px;position:relative}
 .brand{height:clamp(52px,8dvh,86px);width:min(270px,64vw);flex:none;object-fit:contain;filter:drop-shadow(0 0 16px #1deaff) drop-shadow(0 0 12px #ff32c8)}
 .hud{width:100%;max-width:680px;display:flex;gap:7px;align-items:center;justify-content:space-between;flex:none;min-height:44px}
@@ -503,9 +534,9 @@ for(let i=0;i<25;i++){
  // Deterministic sparse sky-scattered stars; never extend into the puzzle or lake.
  n.style.left=(5+((i*37.71+13)%90))+'%';
  n.style.top=(8+((i*29.17+7)%79))+'%';
- n.style.setProperty('--d',(2.9+(i%7)*.71)+'s');
+ n.style.setProperty('--d',(5.8+(i%7)*1.1)+'s');
  n.style.setProperty('--delay',(-i*.74)+'s');
- n.style.opacity=(.55+(i%3)*.14).toFixed(2);
+ n.style.opacity=(.42+(i%3)*.11).toFixed(2);
  $('stars').append(n)
 }
 window.__firstPlayQA={get p3(){return USE_DISPLAY_P3},get mode(){return MODE},get shiftInterval(){return SHIFT_INTERVAL},get levelDuration(){return LEVEL_DURATION},get levelRemaining(){return levelRemaining},get remaining(){return timer},get board(){return [...board]},get paths(){return JSON.parse(JSON.stringify(paths))},get found(){return [...found]},get shifting(){return shifting},get shiftCount(){return shiftCount},get intro(){return firstRun},get phase(){return introPhase},get tapPhase(){return $('boardFrame').dataset.tapPhase||'idle'},get interactive(){return interactive},get coins(){return coins},get tutorialReady(){return !$('introPlay').hidden},get words(){return WORDS.slice()},shift:doShift,restart,skip:()=>startLevel1('skip'),play:()=>startLevel1('play')};
