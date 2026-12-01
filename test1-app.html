@@ -440,7 +440,7 @@
    Keep QA34 15-second environmental motion and original QA19 gameplay JS untouched. */
 @media (max-width:700px) and (orientation:portrait){
   .world.qa30-ready:not(.theme-two) .shell{
-    --boardH:min(calc(100vw - 8px),calc(100dvh - 452px),570px);
+    --boardH:min(calc(100vw - 8px),calc(100dvh - 390px),570px);
     padding-left:4px;padding-right:4px;
   }
   .world.qa30-ready:not(.theme-two) .board-frame{
@@ -472,8 +472,24 @@
 @media (max-width:700px) and (orientation:portrait) and (max-height:640px){
   .world.qa30-ready:not(.theme-two) .shell{
     --logoH:45px;--hudH:40px;--targetsH:63px;
-    --boardH:min(calc(100vw - 8px),calc(100dvh - 240px),570px);
+    --boardH:min(calc(100vw - 8px),calc(100dvh - 238px),570px);
     --statusH:17px;--footerH:47px;--gap:3px;
+  }
+}
+
+/* QA36R1 definitive responsive board geometry. CSS layout variants are compact
+   only when the available vertical space demands them. JavaScript below sets a
+   single --boardH after calculating the actual grid chrome and safe areas. */
+@media (max-width:700px) and (orientation:portrait){
+  .world.qa30-ready:not(.theme-two) .shell.qa-layout-compact{
+    --logoH:54px;--hudH:46px;--targetsH:75px;
+    --statusH:21px;--footerH:54px;--gap:3px;
+    padding-top:3px;padding-bottom:max(env(safe-area-inset-bottom),9px);
+  }
+  .world.qa30-ready:not(.theme-two) .shell.qa-layout-mini{
+    --logoH:45px;--hudH:40px;--targetsH:63px;
+    --statusH:17px;--footerH:47px;--gap:3px;
+    padding-top:2px;padding-bottom:max(env(safe-area-inset-bottom),6px);
   }
 }
 </style></head><body>
@@ -756,4 +772,48 @@ restart();
  position();
  window.__qa30Scene={get waterTime(){return water.currentTime},get waterPlaying(){return !water.paused},get active(){return shouldPlay()},refresh:position};
 })();
-</script></body></html>
+</script>
+<script>
+/* QA36R1: independent presentation sizing only; no gameplay engine changes.
+   Only runs for portrait Moonlit Peaks. Alternate theme remains untouched. */
+(()=>{'use strict';
+const game=document.getElementById('game');
+const shell=document.querySelector('#game .shell');
+const mql=matchMedia('(max-width:700px) and (orientation:portrait)');
+const flags=['qa-layout-compact','qa-layout-mini'];
+let scheduled=false;
+function clear(){shell.classList.remove(...flags);shell.style.removeProperty('--boardH');}
+function chrome(){
+  const s=getComputedStyle(shell);
+  let sum=parseFloat(s.paddingTop)+parseFloat(s.paddingBottom)+6*parseFloat(s.rowGap);
+  for(const v of ['--logoH','--hudH','--targetsH','--statusH','--footerH'])sum+=parseFloat(s.getPropertyValue(v));
+  return sum;
+}
+function size(){
+  scheduled=false;
+  if(!mql.matches||game.classList.contains('theme-two')){clear();return;}
+  // Measure intrinsic rows without relying on old height subtraction formulas.
+  clear();
+  const h=game.getBoundingClientRect().height;
+  const w=Math.min(Math.max(0,shell.getBoundingClientRect().width-8),570);
+  let available=h-chrome();
+  if(available+0.5<w){
+    shell.classList.add('qa-layout-compact');available=h-chrome();
+    if(available+0.5<w){
+      shell.classList.remove('qa-layout-compact');shell.classList.add('qa-layout-mini');available=h-chrome();
+    }
+  }
+  const actual=Math.max(0,Math.floor(Math.min(w,available)));
+  shell.style.setProperty('--boardH',actual+'px');
+}
+function request(){if(scheduled)return;scheduled=true;requestAnimationFrame(size);}
+addEventListener('resize',request,{passive:true});
+addEventListener('orientationchange',request,{passive:true});
+if(window.visualViewport)visualViewport.addEventListener('resize',request,{passive:true});
+if(mql.addEventListener)mql.addEventListener('change',request);
+new MutationObserver(request).observe(game,{attributes:true,attributeFilter:['class']});
+request();
+window.__boardSizeGate={recalculate:size,metrics:()=>({mode:shell.className,boardHeight:parseFloat(getComputedStyle(shell).getPropertyValue('--boardH')),available:game.getBoundingClientRect().height-chrome(),chrome:chrome(),boardWidth:document.querySelector('#boardFrame').getBoundingClientRect().width})};
+})();
+</script>
+</body></html>
