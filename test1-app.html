@@ -698,8 +698,8 @@ restart();
 (()=>{'use strict';
  const world=document.getElementById('game'),water=document.getElementById('qa30Water');
  const scenic=document.getElementById('scenery');
- // QA33: owner-approved visible water pattern, slowed to 40% speed; no other gameplay or art changes.
- water.defaultPlaybackRate=0.4;water.playbackRate=0.4;
+ // QA34: same visible-water motion stretched from original 8s loop to 15s (53.33% speed); no gameplay or art changes.
+ water.defaultPlaybackRate=8/15;water.playbackRate=8/15;
  function shouldPlay(){return innerWidth<=700&&innerHeight>innerWidth&&!world.classList.contains('theme-two')&&!document.hidden}
  function position(){
    const viewW=innerWidth,viewH=innerHeight;
