@@ -813,8 +813,8 @@ html,body,.world{overscroll-behavior:none;}
 (()=>{'use strict';
 const $=id=>document.getElementById(id),SIZE=7,DEMO_WORDS=['SUN','FISH','MOON','STAR','TREE'],LEVEL_WORDS=['WAVE','GLOW','BIRD','RAIN','PATH'],DEMO_PATHS={SUN:[23,24,25],FISH:[5,12,19,26],MOON:[47,46,45,44],STAR:[14,22,30,38],TREE:[48,41,34,27]},LEVEL_PATHS={WAVE:[0,1,2,3],GLOW:[27,26,25,24],BIRD:[7,15,23,31],RAIN:[14,21,28,35],PATH:[42,43,44,45]};
 const prefsKey='shift-it-premium-shared-v1';
-const defaults={profile:'signature',sfx:100,music:false,musicVolume:25,tutorialDone:false,theme:'main'};
-function readPrefs(){let p={};try{p=JSON.parse(localStorage.getItem(prefsKey)||'{}')||{}}catch{};const pct=(v,d)=>typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(100,v)):d;return {profile:p.profile==='arcade'?'arcade':'signature',sfx:pct(p.sfx,100),music:p.music===true,musicVolume:pct(p.musicVolume,25),tutorialDone:p.tutorialDone===true,theme:p.theme==='other'?'other':'main'}}
+const defaults={profile:'arcade',sfx:100,music:false,musicVolume:25,tutorialDone:false,theme:'main'};
+function readPrefs(){let p={};try{p=JSON.parse(localStorage.getItem(prefsKey)||'{}')||{}}catch{};const pct=(v,d)=>typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(100,v)):d;return {profile:p.profile==='signature'?'signature':p.profile==='arcade'?'arcade':defaults.profile,sfx:pct(p.sfx,100),music:p.music===true,musicVolume:pct(p.musicVolume,25),tutorialDone:p.tutorialDone===true,theme:p.theme==='other'?'other':'main'}}
 const prefs=readPrefs();function savePrefs(){try{localStorage.setItem(prefsKey,JSON.stringify(prefs))}catch{}}
 let homeActive=true,sessionStarted=false;
 let WORDS=DEMO_WORDS;const DEFAULT_PATHS=DEMO_PATHS;
@@ -1812,7 +1812,8 @@ window.__boardSizeGate={recalculate:size,metrics:()=>({mode:shell.className,prof
 <script>
 (()=>{const app=document.getElementById('app'),stage=document.getElementById('stage'),sky=document.getElementById('home-sky');
 const random=i=>{const n=Math.sin(i*91.713+17.53)*43758.5453;return n-Math.floor(n)};
-for(let i=0;i<35;i++){const star=document.createElement('i');star.className='home-star';star.style.left=(2+96*random(i+1))+'%';star.style.top=(5+86*random(i+60))+'%';star.style.setProperty('--size',(i%7===0?2.2:1+random(i+120)*.8)+'px');star.style.setProperty('--duration',(2.7+random(i+180)*3.8)+'s');star.style.setProperty('--delay',(-random(i+240)*7)+'s');sky.appendChild(star)}
+const extraLeftStars=[[5,64],[27,70],[35,16],[39,60],[8,80],[29,29]];
+for(let i=0;i<35+extraLeftStars.length;i++){const star=document.createElement('i');star.className='home-star';const extra=extraLeftStars[i-35];star.style.left=(extra?extra[0]:2+96*random(i+1))+'%';star.style.top=(extra?extra[1]:5+86*random(i+60))+'%';star.style.setProperty('--size',(i%7===0?2.2:1+random(i+120)*.8)+'px');star.style.setProperty('--duration',(2.7+random(i+180)*3.8)+'s');star.style.setProperty('--delay',(-random(i+240)*7)+'s');sky.appendChild(star)}
 function fit(){if(app.hidden)return;const r=app.getBoundingClientRect(),b=stage.getBoundingClientRect();const gap=b.top-r.top;const tall=r.width/r.height<727/980;sky.style.setProperty('--sky-height',(tall?Math.max(0,gap):r.height*.24)+'px');sky.hidden=tall&&gap<12;}
 function pause(){app.dataset.homePaused=document.hidden||app.hidden?'yes':'no';if(!app.hidden)fit()}
 new ResizeObserver(fit).observe(stage);new MutationObserver(pause).observe(app,{attributes:true,attributeFilter:['hidden']});window.addEventListener('resize',fit,{passive:true});document.addEventListener('visibilitychange',pause);pause();})();
