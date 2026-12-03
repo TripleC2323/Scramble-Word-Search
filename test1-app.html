@@ -2292,45 +2292,16 @@ function pathMatch(arr){for(const w of WORDS){if(found.has(w)||arr.length!==w.le
 function commit(){const w=pathMatch(selected);if(w)foundWord(w);return Boolean(w)}
 function append(idx){if(selected.includes(idx))return false;const prev=selected.at(-1),r=Math.floor(prev/gridSize),c=prev%gridSize,rr=Math.floor(idx/gridSize),cc=idx%gridSize,dy=Math.sign(rr-r),dx=Math.sign(cc-c);if(!(r===rr||c===cc||Math.abs(rr-r)===Math.abs(cc-c)))return false;if(selected.length>1){const a=selected.at(-2),pr=Math.floor(a/gridSize),pc=a%gridSize;if(Math.sign(r-pr)!==dy||Math.sign(c-pc)!==dx)return false}const distance=Math.max(Math.abs(rr-r),Math.abs(cc-c));const extra=[];for(let k=1;k<=distance;k++){const n=(r+dy*k)*gridSize+(c+dx*k);if(selected.includes(n))return false;if(firstRun)for(const w of found)if(paths[w].includes(n))return false;extra.push(n)}selected.push(...extra);return true}
 function tap(idx){if(shifting||paused||completed)return;let locked=false;for(const w of found)if(paths[w].includes(idx))locked=true;if(!interactive){startLevel1('manual');locked=false}if(locked&&firstRun){selected=[];paint();return}if(selected.length===0)selected=[idx];else if(selected.length===1&&selected[0]===idx)selected=[];else if(selected.at(-1)===idx)selected=[];else if(!append(idx))selected=[idx];paint();if(selected.length)playLetter(selected.length-1)}
-/* QA36R2: preserve tap-to-tap but never keep a partial swipe highlighted.
-   Explicit pointer lifecycle including cancellation, off-board release and browser blur. */
-const boardEl=$('board');let activePointer=null,gestureMoved=false,gestureStartCount=0;
-function cancelGesture(){down=false;activePointer=null;gestureMoved=false;startPoint=null;selected=[];paint()}
+/* QA36R46: full grid-cell hit testing and endpoint-derived swipe paths. */
+const boardEl=$('board');let activePointer=null,gestureMoved=false,gestureStartCount=0,gestureOrigin=null;
+function cancelGesture(){down=false;activePointer=null;gestureMoved=false;gestureOrigin=null;startPoint=null;selected=[];paint()}
 function gestureDistance(e){return startPoint?Math.hypot(e.clientX-startPoint[0],e.clientY-startPoint[1]):0}
-boardEl.addEventListener('pointerdown',e=>{
-  if(e.button!==0||paused||completed||shifting||down)return;
-  const n=e.target.closest('.tile');if(!n)return;
-  e.preventDefault();audio();if(!interactive)startLevel1('manual');down=true;activePointer=e.pointerId;gestureMoved=false;
-  startPoint=[e.clientX,e.clientY];gestureStartCount=selected.length;
-  try{boardEl.setPointerCapture(e.pointerId)}catch{}
-  tap(Number(n.dataset.index));
-});
-boardEl.addEventListener('pointermove',e=>{
-  if(!down||e.pointerId!==activePointer)return;
-  e.preventDefault();if(gestureDistance(e)>9)gestureMoved=true;
-  if(shifting||paused||completed||!selected.length)return;
-  const n=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tile');
-  const prevCount=selected.length;
-  if(n&&boardEl.contains(n)&&Number(n.dataset.index)!==selected.at(-1)&&append(Number(n.dataset.index))){paint();swipeNotes(prevCount,selected.length);}
-});
-boardEl.addEventListener('pointerup',e=>{
-  if(!down||e.pointerId!==activePointer)return;
-  e.preventDefault();
-  const wasSwipe=gestureMoved||gestureDistance(e)>9;
-  down=false;activePointer=null;
-  const n=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tile');
-  const onBoard=Boolean(n&&boardEl.contains(n));
-  if(onBoard&&selected.length&&Number(n.dataset.index)!==selected.at(-1)){
-    const prevCount=selected.length;if(append(Number(n.dataset.index))){paint();swipeNotes(prevCount,selected.length);}
-  }
-  const won=onBoard&&Number(n.dataset.index)===selected.at(-1)&&!shifting&&!paused&&!completed&&commit();
-  if(!won&&onBoard&&selected.length>1)playInvalidWord();
-  // Single stationary tap is intentional first-letter tap-to-tap input.
-  // Any incomplete swipe, off-board release or invalid multi-letter chain is cleared.
-  if(!won&&(!onBoard||wasSwipe||selected.length>1))cancelGesture();
-  startPoint=null;gestureMoved=false;
-});
-boardEl.addEventListener('pointercancel',e=>{if(activePointer===null||e.pointerId===activePointer)cancelGesture()});
+function gestureCell(e){const r=boardEl.getBoundingClientRect();if(e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom||!r.width||!r.height)return null;return Math.floor((e.clientY-r.top)*gridSize/r.height)*gridSize+Math.floor((e.clientX-r.left)*gridSize/r.width)}
+function updateSwipe(idx){if(idx===null||gestureOrigin===null)return false;if(firstRun&&[...found].some(w=>paths[w].includes(gestureOrigin)))return false;const prev=selected.slice();selected=[gestureOrigin];if(idx!==gestureOrigin&&!append(idx)){selected=prev;return false}if(prev.length!==selected.length||prev.some((v,i)=>v!==selected[i])){paint();if(selected.length>prev.length)swipeNotes(prev.length,selected.length)}return true}
+boardEl.addEventListener('pointerdown',e=>{if(e.button!==0||e.isPrimary===false||paused||completed||shifting||down)return;const idx=gestureCell(e);if(idx===null)return;e.preventDefault();audio();if(!interactive)startLevel1('manual');down=true;activePointer=e.pointerId;gestureMoved=false;startPoint=[e.clientX,e.clientY];gestureStartCount=selected.length;gestureOrigin=idx;try{boardEl.setPointerCapture(e.pointerId)}catch{}tap(idx)});
+boardEl.addEventListener('pointermove',e=>{if(!down||e.pointerId!==activePointer)return;e.preventDefault();if(gestureDistance(e)>9)gestureMoved=true;if(shifting||paused||completed||!gestureMoved)return;updateSwipe(gestureCell(e))});
+boardEl.addEventListener('pointerup',e=>{if(!down||e.pointerId!==activePointer)return;e.preventDefault();const wasSwipe=gestureMoved||gestureDistance(e)>9;const idx=gestureCell(e);down=false;activePointer=null;let valid=false;if(idx!==null&&!shifting&&!paused&&!completed){if(wasSwipe)valid=updateSwipe(idx)&&selected.length>1&&selected.at(-1)===idx;else valid=idx===selected.at(-1)}const won=valid&&commit();if(!won&&idx!==null&&selected.length>1)playInvalidWord();if(!won&&(idx===null||wasSwipe||selected.length>1||shifting||paused||completed))cancelGesture();startPoint=null;gestureMoved=false;gestureOrigin=null});
+boardEl.addEventListener('pointercancel',e=>{if(e.pointerId===activePointer)cancelGesture()});
 boardEl.addEventListener('lostpointercapture',e=>{if(down&&e.pointerId===activePointer)cancelGesture()});
 window.addEventListener('blur',()=>{if(down||selected.length)cancelGesture()});
 
