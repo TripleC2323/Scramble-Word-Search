@@ -1767,7 +1767,24 @@ function activeGestureVars(el,w){
   if(!palette)return;
   ['--active-strong','--active-light','--active-dark'].forEach((name,i)=>el.style.setProperty(name,palette[i]));
 }
-function paint(){const candidate=gestureWord();tiles.forEach((el,i)=>{activeGestureVars(el,selected.includes(i)?candidate:null);el.textContent=board[i];el.setAttribute('aria-label',`Row ${Math.floor(i/gridSize)+1} column ${i%gridSize+1}, letter ${board[i]}`);el.classList.toggle('selected',selected.includes(i));el.classList.remove('locked');el.classList.toggle('assist',Boolean(hintedWord&&!found.has(hintedWord)&&paths[hintedWord]?.[0]===i));if(!firstRun&&el.classList.contains('assist'))el.setAttribute('aria-label',el.getAttribute('aria-label')+', hinted first letter of '+hintedWord);delete el.dataset.word;for(const w of found)if(paths[w].includes(i)){el.classList.add('locked');el.dataset.word=w;colorVars(el,w);break}})}
+function paint(){if(!firstRun){paintCampaign();return;}const candidate=gestureWord();tiles.forEach((el,i)=>{activeGestureVars(el,selected.includes(i)?candidate:null);el.textContent=board[i];el.setAttribute('aria-label',`Row ${Math.floor(i/gridSize)+1} column ${i%gridSize+1}, letter ${board[i]}`);el.classList.toggle('selected',selected.includes(i));el.classList.remove('locked');el.classList.toggle('assist',Boolean(hintedWord&&!found.has(hintedWord)&&paths[hintedWord]?.[0]===i));if(!firstRun&&el.classList.contains('assist'))el.setAttribute('aria-label',el.getAttribute('aria-label')+', hinted first letter of '+hintedWord);delete el.dataset.word;for(const w of found)if(paths[w].includes(i)){el.classList.add('locked');el.dataset.word=w;colorVars(el,w);break}})}
+/* QA36R48: avoid rebuilding unchanged campaign tile text, state and inline styles during swipes. */
+function paintCampaign(){
+ const candidate=gestureWord(), selectedSet=new Set(selected), locks=new Map();
+ for(const w of found)for(const i of paths[w])if(!locks.has(i))locks.set(i,w);
+ const hint=hintedWord&&!found.has(hintedWord)?paths[hintedWord]?.[0]:-1;
+ const setVar=(el,n,v)=>{if(v==null){if(el.style.getPropertyValue(n))el.style.removeProperty(n);}else if(el.style.getPropertyValue(n)!==v)el.style.setProperty(n,v);};
+ tiles.forEach((el,i)=>{
+  const sel=selectedSet.has(i), w=locks.get(i), assist=i===hint;
+  if(el.textContent!==board[i])el.textContent=board[i];
+  const label=`Row ${Math.floor(i/gridSize)+1} column ${i%gridSize+1}, letter ${board[i]}`+(assist?', hinted first letter of '+hintedWord:'');
+  if(el.getAttribute('aria-label')!==label)el.setAttribute('aria-label',label);
+  for(const [cls,on] of [['selected',sel],['locked',Boolean(w)],['assist',assist]])if(el.classList.contains(cls)!==on)el.classList.toggle(cls,on);
+  if(w){if(el.dataset.word!==w)el.dataset.word=w;const pal=campaignColors[w]?.[USE_DISPLAY_P3?1:0];if(pal)['--found-strong','--found-light','--found-dark','--found-ink'].forEach((n,k)=>setVar(el,n,pal[k]));}else if(el.dataset.word!==undefined)delete el.dataset.word;
+  const active=sel&&candidate?campaignColors[candidate]?.[USE_DISPLAY_P3?1:0]:null;
+  ['--active-strong','--active-light','--active-dark'].forEach((n,k)=>setVar(el,n,active?.[k]));
+ });
+}
 function words(){const root=$('wordList');root.innerHTML='';let target=root;if(!firstRun){target=document.createElement('div');target.className='campaign-word-row';root.append(target)}for(const [index,w] of WORDS.entries()){if(!firstRun&&index===Math.ceil(WORDS.length/2)){target=document.createElement('div');target.className='campaign-word-row';root.append(target)}let n=document.createElement('span');n.className='word';n.dataset.word=w;n.textContent=w;n.classList.toggle('done',found.has(w));n.setAttribute('aria-label',w+(found.has(w)?', found':', not found'));target.append(n)}}
 function setCallout(html){const n=$('callout');n.innerHTML=html;n.classList.remove('side','below');n.classList.add('on')}
 function hideCallout(){$('callout').classList.remove('on','side','below')}
@@ -2293,17 +2310,66 @@ function commit(){const w=pathMatch(selected);if(w)foundWord(w);return Boolean(w
 function append(idx){if(selected.includes(idx))return false;const prev=selected.at(-1),r=Math.floor(prev/gridSize),c=prev%gridSize,rr=Math.floor(idx/gridSize),cc=idx%gridSize,dy=Math.sign(rr-r),dx=Math.sign(cc-c);if(!(r===rr||c===cc||Math.abs(rr-r)===Math.abs(cc-c)))return false;if(selected.length>1){const a=selected.at(-2),pr=Math.floor(a/gridSize),pc=a%gridSize;if(Math.sign(r-pr)!==dy||Math.sign(c-pc)!==dx)return false}const distance=Math.max(Math.abs(rr-r),Math.abs(cc-c));const extra=[];for(let k=1;k<=distance;k++){const n=(r+dy*k)*gridSize+(c+dx*k);if(selected.includes(n))return false;if(firstRun)for(const w of found)if(paths[w].includes(n))return false;extra.push(n)}selected.push(...extra);return true}
 function tap(idx){if(shifting||paused||completed)return;let locked=false;for(const w of found)if(paths[w].includes(idx))locked=true;if(!interactive){startLevel1('manual');locked=false}if(locked&&firstRun){selected=[];paint();return}if(selected.length===0)selected=[idx];else if(selected.length===1&&selected[0]===idx)selected=[];else if(selected.at(-1)===idx)selected=[];else if(!append(idx))selected=[idx];paint();if(selected.length)playLetter(selected.length-1)}
 /* QA36R46: full grid-cell hit testing and endpoint-derived swipe paths. */
-const boardEl=$('board');let activePointer=null,gestureMoved=false,gestureStartCount=0,gestureOrigin=null;
-function cancelGesture(){down=false;activePointer=null;gestureMoved=false;gestureOrigin=null;startPoint=null;selected=[];paint()}
+const boardEl=$('board');let campaignContact=null,activePointer=null,gestureMoved=false,gestureStartCount=0,gestureOrigin=null;
+function cancelGesture(){campaignContact=null;down=false;activePointer=null;gestureMoved=false;gestureOrigin=null;startPoint=null;selected=[];paint()}
 function gestureDistance(e){return startPoint?Math.hypot(e.clientX-startPoint[0],e.clientY-startPoint[1]):0}
 function gestureCell(e){const r=boardEl.getBoundingClientRect();if(e.clientX<r.left||e.clientX>=r.right||e.clientY<r.top||e.clientY>=r.bottom||!r.width||!r.height)return null;return Math.floor((e.clientY-r.top)*gridSize/r.height)*gridSize+Math.floor((e.clientX-r.left)*gridSize/r.width)}
 function updateSwipe(idx){if(idx===null||gestureOrigin===null)return false;if(firstRun&&[...found].some(w=>paths[w].includes(gestureOrigin)))return false;const prev=selected.slice();selected=[gestureOrigin];if(idx!==gestureOrigin&&!append(idx)){selected=prev;return false}if(prev.length!==selected.length||prev.some((v,i)=>v!==selected[i])){paint();if(selected.length>prev.length)swipeNotes(prev.length,selected.length)}return true}
-boardEl.addEventListener('pointerdown',e=>{if(e.button!==0||e.isPrimary===false||paused||completed||shifting||down)return;const idx=gestureCell(e);if(idx===null)return;e.preventDefault();audio();if(!interactive)startLevel1('manual');down=true;activePointer=e.pointerId;gestureMoved=false;startPoint=[e.clientX,e.clientY];gestureStartCount=selected.length;gestureOrigin=idx;try{boardEl.setPointerCapture(e.pointerId)}catch{}tap(idx)});
-boardEl.addEventListener('pointermove',e=>{if(!down||e.pointerId!==activePointer)return;e.preventDefault();if(gestureDistance(e)>9)gestureMoved=true;if(shifting||paused||completed||!gestureMoved)return;updateSwipe(gestureCell(e))});
-boardEl.addEventListener('pointerup',e=>{if(!down||e.pointerId!==activePointer)return;e.preventDefault();const wasSwipe=gestureMoved||gestureDistance(e)>9;const idx=gestureCell(e);down=false;activePointer=null;let valid=false;if(idx!==null&&!shifting&&!paused&&!completed){if(wasSwipe)valid=updateSwipe(idx)&&selected.length>1&&selected.at(-1)===idx;else valid=idx===selected.at(-1)}const won=valid&&commit();if(!won&&idx!==null&&selected.length>1)playInvalidWord();if(!won&&(idx===null||wasSwipe||selected.length>1||shifting||paused||completed))cancelGesture();startPoint=null;gestureMoved=false;gestureOrigin=null});
+/* QA36R49: separate campaign tap release from swipe selection; hit-test actual tile geometry. */
+function contactGeometry(){
+ const cols=tiles.slice(0,gridSize).map(el=>{const r=el.getBoundingClientRect();return (r.left+r.right)/2});
+ const rows=Array.from({length:gridSize},(_,i)=>{const r=tiles[i*gridSize].getBoundingClientRect();return (r.top+r.bottom)/2});
+ const r=boardEl.getBoundingClientRect();return {cols,rows,r,pitch:Math.min(cols[1]-cols[0],rows[1]-rows[0])};
+}
+function campaignCell(e,g,release=false){
+ if(!g||g.pitch<=0)return null;const {r,cols,rows}=g, margin=release?Math.min(5,g.pitch*.08):0;
+ if(e.clientX<r.left-margin||e.clientX>r.right+margin||e.clientY<r.top-margin||e.clientY>r.bottom+margin)return null;
+ const nearest=(a,v)=>a.reduce((best,x,i)=>Math.abs(x-v)<Math.abs(a[best]-v)?i:best,0);
+ return nearest(rows,e.clientY)*gridSize+nearest(cols,e.clientX);
+}
+function campaignPath(a,b){
+ const ar=Math.floor(a/gridSize),ac=a%gridSize,br=Math.floor(b/gridSize),bc=b%gridSize,dr=br-ar,dc=bc-ac;
+ if(dr&&dc&&Math.abs(dr)!==Math.abs(dc))return null;
+ return Array.from({length:Math.max(Math.abs(dr),Math.abs(dc))+1},(_,i)=>(ar+i*Math.sign(dr))*gridSize+ac+i*Math.sign(dc));
+}
+function campaignShow(path){const prev=selected; if(prev.length===path.length&&prev.every((x,i)=>x===path[i]))return;selected=path;paint();}
+function campaignBegin(e){
+ if((e.pointerType==='mouse'&&e.button!==0)||e.isPrimary===false||homeActive||paused||completed||shifting||down)return;
+ const g=contactGeometry(),idx=campaignCell(e,g);if(idx===null)return;e.preventDefault();audio();
+ campaignContact={g,idx,prior:selected.length===1?selected[0]:null,crossed:false};
+ down=true;activePointer=e.pointerId;startPoint=[e.clientX,e.clientY];gestureOrigin=idx;gestureMoved=false;
+ try{boardEl.setPointerCapture(e.pointerId)}catch{}
+ // Keep an armed first tap visible; otherwise preview the touched letter.
+ if(campaignContact.prior===null){campaignShow([idx]);playLetter(0);}
+}
+function campaignMove(e){
+ if(!down||e.pointerId!==activePointer||!campaignContact)return;e.preventDefault();if(shifting||paused||completed)return;
+ const c=campaignContact,idx=campaignCell(e,c.g);if(idx===null)return;
+ if(idx!==c.idx&&gestureDistance(e)>=Math.min(12,c.g.pitch*.28))c.crossed=true;
+ if(!c.crossed)return;const path=campaignPath(c.idx,idx);if(!path)return;
+ const n=selected.length;campaignShow(path);if(path.length>n)swipeNotes(n,path.length);
+}
+function campaignEnd(e){
+ if(!down||e.pointerId!==activePointer||!campaignContact)return;e.preventDefault();
+ const c=campaignContact,idx=campaignCell(e,c.g,true),drag=c.crossed||(idx!==null&&idx!==c.idx&&gestureDistance(e)>=Math.min(12,c.g.pitch*.28));
+ down=false;activePointer=null;campaignContact=null;startPoint=null;gestureOrigin=null;gestureMoved=false;
+ if(shifting||paused||completed||idx===null){cancelGesture();return;}
+ if(drag){const path=campaignPath(c.idx,idx);campaignShow(path||[]);if(path&&path.length>1&&commit())return;if(path&&path.length>1)playInvalidWord();cancelGesture();return;}
+ // Finger jitter within the same tile is a tap, not a rejected one-letter swipe.
+ if(idx!==c.idx){cancelGesture();return;}
+ if(c.prior===null){campaignShow([idx]);return;}
+ if(c.prior===idx){cancelGesture();return;}
+ const path=campaignPath(c.prior,idx);
+ if(!path){campaignShow([idx]);playLetter(0);return;}
+ campaignShow(path);playLetter(path.length-1);if(commit())return;playInvalidWord();cancelGesture();
+}
+boardEl.addEventListener('pointerdown',e=>{if(!firstRun){campaignBegin(e);return;}if(e.button!==0||e.isPrimary===false||paused||completed||shifting||down)return;const idx=gestureCell(e);if(idx===null)return;e.preventDefault();audio();if(!interactive)startLevel1('manual');down=true;activePointer=e.pointerId;gestureMoved=false;startPoint=[e.clientX,e.clientY];gestureStartCount=selected.length;gestureOrigin=idx;try{boardEl.setPointerCapture(e.pointerId)}catch{}tap(idx)});
+boardEl.addEventListener('pointermove',e=>{if(!firstRun){campaignMove(e);return;}if(!down||e.pointerId!==activePointer)return;e.preventDefault();if(gestureDistance(e)>9)gestureMoved=true;if(shifting||paused||completed||!gestureMoved)return;updateSwipe(gestureCell(e))});
+boardEl.addEventListener('pointerup',e=>{if(!firstRun){campaignEnd(e);return;}if(!down||e.pointerId!==activePointer)return;e.preventDefault();const wasSwipe=gestureMoved||gestureDistance(e)>9;const idx=gestureCell(e);down=false;activePointer=null;let valid=false;if(idx!==null&&!shifting&&!paused&&!completed){if(wasSwipe)valid=updateSwipe(idx)&&selected.length>1&&selected.at(-1)===idx;else valid=idx===selected.at(-1)}const won=valid&&commit();if(!won&&idx!==null&&selected.length>1)playInvalidWord();if(!won&&(idx===null||wasSwipe||selected.length>1||shifting||paused||completed))cancelGesture();startPoint=null;gestureMoved=false;gestureOrigin=null});
 boardEl.addEventListener('pointercancel',e=>{if(e.pointerId===activePointer)cancelGesture()});
 boardEl.addEventListener('lostpointercapture',e=>{if(down&&e.pointerId===activePointer)cancelGesture()});
 window.addEventListener('blur',()=>{if(down||selected.length)cancelGesture()});
+window.addEventListener('resize',()=>{if(!firstRun&&down)cancelGesture()},{passive:true});
 
 function stopGuide(){guideDone=true;$('pointer').classList.remove('show','tapping');$('pointer').style.opacity='';if(gestureHandle)cancelAnimationFrame(gestureHandle);gestureHandle=null;tiles.forEach(el=>el.classList.remove('assist','demo-trace','tap-demo-first','tap-demo-last','tap-demo-selected'));for(const el of $('wordList').children)el.classList.remove('demo-focus')}
 function guideMove(word,duration=1900){if(!firstRun||interactive||found.has(word)||paused)return;const p=paths[word];let start=performance.now(),pt=$('pointer'),rect=$('boardFrame').getBoundingClientRect(),centers=p.map(i=>{const q=tiles[i].getBoundingClientRect();return {x:q.left-rect.left+q.width/2,y:q.top-rect.top+q.height/2}});pt.classList.add('show');function loop(now){if(interactive||paused||!firstRun||found.has(word)){pt.classList.remove('show');return}let v=Math.min(1,(now-start)/duration)*(p.length-1),a=Math.max(0,Math.min(p.length-2,Math.floor(v))),f=v-a;const x=centers[a].x+(centers[a+1].x-centers[a].x)*f,y=centers[a].y+(centers[a+1].y-centers[a].y)*f;pt.style.left=x+'px';pt.style.top=y+'px';for(let k=0;k<p.length;k++)tiles[p[k]].classList.toggle('demo-trace',k<=Math.floor(v));if(v<p.length-1)gestureHandle=requestAnimationFrame(loop);else{pt.classList.remove('show');gestureHandle=null}}gestureHandle=requestAnimationFrame(loop)}
@@ -2483,7 +2549,7 @@ $('themesBtn').addEventListener('click',()=>cyclePlayableTheme(1));$('themePrev'
 $('campaignBack').onclick=()=> $('pauseBtn').click();$('pauseBtn').addEventListener('click',()=>{audio();playMenu();if(!interactive)startLevel1('manual');paused=true;cancelGesture();cancelLiveShift();saveLive();syncCoinControls();wakeOff();$('pauseSheet').hidden=false;stopGuide();syncMusic()});
 $('resumeBtn').addEventListener('click',()=>{paused=false;$('pauseSheet').hidden=true;syncCoinControls();wakeOn();audio();playMenu();syncMusic()});
 $('extendTimeBtn').addEventListener('click',()=>{if(MODE==='ZEN'||!completed||levelRemaining!==0||coins<50||extensionsUsed>=2)return;coins-=50;extensionsUsed++;levelRemaining=15;completed=false;paused=false;$('timeUpSheet').hidden=true;beginClock();syncCoinControls();saveLive();wakeOn();syncMusic()});$('retryTimeBtn').addEventListener('click',()=>{campaign.streak=0;startLevel1('restart')});$('restartBtn').addEventListener('click',()=>startLevel1('restart'));$('againBtn').addEventListener('click',()=>startLevel1('next'));
-document.addEventListener('visibilitychange',()=>{if(!homeActive){if(document.hidden){wakeOff();if(firstRun){tutorialInterrupted=true;cancelIntro();timers.splice(0).forEach(clearTimeout);stopGuide()}else{cancelLiveShift();saveLive()}}else if(firstRun&&tutorialInterrupted){tutorialInterrupted=false;restart()}else if(!paused&&!completed)wakeOn()}if(!document.hidden&&audioStats().context!=='none')audio();syncMusic()});window.addEventListener('pointerdown',unlockAudio,{capture:true,passive:true});window.addEventListener('keydown',unlockAudio,{capture:true});window.addEventListener('pointerup',unlockAudio,{capture:true,passive:true});window.addEventListener('touchend',unlockAudio,{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(!homeActive){if(document.hidden){wakeOff();if(!firstRun&&(down||selected.length))cancelGesture();if(firstRun){tutorialInterrupted=true;cancelIntro();timers.splice(0).forEach(clearTimeout);stopGuide()}else{cancelLiveShift();saveLive()}}else if(firstRun&&tutorialInterrupted){tutorialInterrupted=false;restart()}else if(!paused&&!completed)wakeOn()}if(!document.hidden&&audioStats().context!=='none')audio();syncMusic()});window.addEventListener('pointerdown',unlockAudio,{capture:true,passive:true});window.addEventListener('keydown',unlockAudio,{capture:true});window.addEventListener('pointerup',unlockAudio,{capture:true,passive:true});window.addEventListener('touchend',unlockAudio,{capture:true,passive:true});
 for(let i=0;i<25;i++){
  const n=document.createElement('div');n.className='star';
  // Deterministic sparse sky-scattered stars; never extend into the puzzle or lake.
