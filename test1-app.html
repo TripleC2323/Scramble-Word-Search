@@ -2618,12 +2618,25 @@ const bubbleField=document.getElementById('flight-field');
 const bubbleNodes=[...bubbleField.querySelectorAll('.fly-orb')];
 const FLIGHT_MS=12000, GAP_MS=2000;
 const flying=new Map();
+// Tablet portrait only: prepare existing sprite geometry and decode before the first flight.
+let portraitGeometry=null, portraitRun=0, portraitWait=null, portraitCycle=null;
+// The existing ten sprites have a 20 s reuse cycle: 12 s in flight, 8 s hidden.
+// Portrait only: native recurring keyframes remove per-launch animation allocation.
+function portraitStats(){
+  if(!portraitCycle)return null;
+  const {entries,origin}=portraitCycle;
+  const elapsed=Math.max(0,(document.timeline.currentTime??origin)-origin);
+  const launches=Math.floor(elapsed/GAP_MS)+1;
+  const active=new Set(entries.filter(e=>elapsed>=e.delay&&((elapsed-e.delay)%(bubbleNodes.length*GAP_MS))<FLIGHT_MS).map(e=>e.node));
+  return {launches,active,max:Math.min(6,launches)};
+}
+function portraitTabletFlight(){return tabletNativeFlight()&&window.innerHeight>window.innerWidth;}
 let nextBubble=0, launchTimer=null, launchedTotal=0, maxFlying=0;
-const flightState={get active(){return flying.size},get launched(){return launchedTotal},get maxActive(){return maxFlying},get nodeCount(){return bubbleNodes.length},get nodes(){return bubbleNodes.map(el=>({letter:el.dataset.letter,loaded:el.querySelector('img')?.naturalWidth>0,active:flying.has(el)}))}};
+const flightState={get active(){return portraitStats()?.active.size??flying.size},get launched(){return launchedTotal+(portraitStats()?.launches??0)},get maxActive(){return Math.max(maxFlying,portraitStats()?.max??0)},get nodeCount(){return bubbleNodes.length},get nodes(){const active=portraitStats()?.active??flying;return bubbleNodes.map(el=>({letter:el.dataset.letter,loaded:el.querySelector('img')?.naturalWidth>0,active:active.has(el)}))}};
 window.__shiftHomeFlight=flightState;
-function flightGeometry(node){
-  const rect=stage.getBoundingClientRect();
-  const viewport=document.getElementById('app').getBoundingClientRect();
+function flightGeometry(node,bounds){
+  const rect=bounds?bounds.rect:stage.getBoundingClientRect();
+  const viewport=bounds?bounds.viewport:document.getElementById('app').getBoundingClientRect();
   const x=rect.left-viewport.left+rect.width*.5;
   const y=rect.top-viewport.top+rect.height*.645;  // open space between PLAY and DAILY PLAY
   const asset=node.dataset.source;
@@ -2650,7 +2663,7 @@ function launchOne(){
   const node=bubbleNodes[nextBubble%bubbleNodes.length];nextBubble++;
   const previous=flying.get(node);
   if(previous){return}
-  const {dx,dy,endScale,diameter}=flightGeometry(node);
+  const {dx,dy,endScale,diameter}=portraitTabletFlight()&&portraitGeometry?.has(node)?portraitGeometry.get(node):flightGeometry(node);
   const end=`translate3d(calc(-50% + ${dx.toFixed(2)}px),calc(-50% + ${dy.toFixed(2)}px),0) scale(${endScale})`;
   const start='translate3d(-50%,-50%,0) scale(.16)';
   const part=`translate3d(calc(-50% + ${(dx*.13).toFixed(2)}px),calc(-50% + ${(dy*.13).toFixed(2)}px),0) scale(${(.16+(endScale-.16)*.13).toFixed(4)})`;
@@ -2682,7 +2695,44 @@ function launchOne(){
   anim.onfinish=()=>release(node,anim);
   anim.oncancel=()=>{if(flying.get(node)===anim)flying.delete(node);node.style.opacity='0'};
 }
+function startPortraitCycle(){
+  const entries=[];
+  const period=bubbleNodes.length*GAP_MS, end=FLIGHT_MS/period;
+  if(!portraitGeometry||period<=FLIGHT_MS||document.timeline.currentTime==null)return false;
+  try{
+    const origin=document.timeline.currentTime;
+    for(let i=0;i<bubbleNodes.length;i++){
+      const node=bubbleNodes[(nextBubble+i)%bubbleNodes.length];
+      const {dx,dy,endScale,diameter}=portraitGeometry.get(node);
+      const at=q=>`translate3d(${(-diameter/2+dx*q).toFixed(3)}px,${(-diameter/2+dy*q).toFixed(3)}px,0) scale(${(.16+(endScale-.16)*q).toFixed(5)})`;
+      const delay=i*GAP_MS;
+      const anim=node.animate([
+        {offset:0,transform:at(0),opacity:0},
+        {offset:end*.13,transform:at(.13),opacity:.96},
+        {offset:end,transform:at(1),opacity:1},
+        {offset:end,transform:at(1),opacity:0},
+        {offset:1,transform:at(1),opacity:0}
+      ],{duration:period,delay,easing:'linear',iterations:Infinity,fill:'backwards'});
+      entries.push({node,anim,delay});
+      anim.startTime=origin;
+    }
+    portraitCycle={entries,origin};
+    return true;
+  }catch{
+    for(const {anim} of entries)anim.cancel();
+    return false;
+  }
+}
 function stopFlights(){
+  portraitRun++;portraitGeometry=null;
+  if(portraitCycle){
+    const stats=portraitStats();
+    nextBubble=(nextBubble+stats.launches)%bubbleNodes.length;
+    launchedTotal+=stats.launches;maxFlying=Math.max(maxFlying,stats.max);
+    for(const {node,anim} of portraitCycle.entries){anim.cancel();node.style.opacity='0';}
+    portraitCycle=null;
+  }
+  if(portraitWait!==null){clearTimeout(portraitWait);portraitWait=null}
   if(launchTimer!==null){clearInterval(launchTimer);launchTimer=null}
   for(const [node,anim] of [...flying]){anim.cancel();node.style.opacity='0'}
   flying.clear();
@@ -2691,8 +2741,20 @@ function startFlights(){
   stopFlights();
   if(!homeActive||document.hidden||motionOff())return;
   // Initial entrance is gentle; staggered launch cycles follow, with no more than six bubbles active.
-  launchOne();
-  launchTimer=setInterval(launchOne,GAP_MS);
+  const begin=()=>{launchOne();launchTimer=setInterval(launchOne,GAP_MS)};
+  if(!portraitTabletFlight()){begin();return;}
+  const run=portraitRun;
+  const bounds={rect:stage.getBoundingClientRect(),viewport:homeApp.getBoundingClientRect()};
+  portraitGeometry=new Map(bubbleNodes.map(node=>[node,flightGeometry(node,bounds)]));
+  // Prepare the full existing sprite set, including letters beyond the first six flights.
+  // Decode is bounded; compositor texture upload remains browser-managed.
+  const upcoming=bubbleNodes.map(node=>node.querySelector('img'));
+  let started=false;
+  const ready=()=>{if(started||run!==portraitRun)return;started=true;if(portraitWait!==null){clearTimeout(portraitWait);portraitWait=null}
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(run===portraitRun&&homeActive&&!document.hidden&&!motionOff()&&portraitTabletFlight()){if(!startPortraitCycle())begin()}}));};
+  // Bounded preparation; never strand the animation if decode is unavailable or fails.
+  portraitWait=setTimeout(ready,500);
+  Promise.allSettled(upcoming.map(img=>Promise.resolve().then(()=>img?.decode?.()))).then(ready);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopFlights();else startFlights()});
 let lastFlightGeometry='';
