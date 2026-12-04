@@ -679,13 +679,6 @@ html,body,.world{overscroll-behavior:none;}
     letter-spacing:0;
   }
 }
-
-/* QA36R66: larger-screen Home refinement — lower PLAY button so the full logo remains visible. Phone layout remains unchanged. */
-@media (min-width:600px) and (min-height:500px){
-  #app #play{top:44.1% !important;}
-  #app #buttonGlow .play{top:43.9% !important;}
-}
-
 </style><style>#app button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #app button:focus-visible{outline:4px solid #fff;outline-offset:4px}
 #app{position:relative;isolation:isolate;width:100%;height:100dvh;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 18%,#2738ff 0%,#10073c 45%,#05071c 100%)}
@@ -1036,7 +1029,7 @@ html,body,.world{overscroll-behavior:none;}
 </style><style id="r65-wide-refinements">
 @media (min-width:600px) and (min-height:500px){
  #app #play,#app #daily,#app #guide,#app #themes,#app #settings{height:auto;background-size:contain;min-height:0;max-height:none;box-sizing:border-box;}
- #app #play{width:min(54vw,35.25vh);}
+ #app #play{width:min(54vw,35.25vh);top:57%;}
  #app #daily{width:min(47vw,30.01vh);}
  #app #guide{width:min(26vw,17.03vh);}
  #app #themes,#app #settings{width:min(42vw,27.60vh);}
