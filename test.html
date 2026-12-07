@@ -1765,6 +1765,12 @@ function classifyHome(n,screen,match,viewport){
  const touch=Number(n.maxTouchPoints||0)>0||match('(any-pointer:coarse)')||match('(pointer:coarse)');
  const fine=match('(pointer:fine)')&&match('(hover:hover)');
  const mobile=/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle|IEMobile|Windows Phone|webOS/i.test(ua)||/^(Android|iOS|iPadOS)$/i.test(platform)||n.userAgentData?.mobile===true||n.standalone===true;
+ // R131: use the owner-confirmed R118 desktop composition for eligible desktop input.
+ // Keep later compact portrait and explicit mobile handling, plus startup readiness.
+ if(!mobile&&w>=600&&h>=500&&w>=h){
+  const approved=classifyR118Home(n,screen,match);
+  if(approved.route==='desktop')return {route:'desktop',reason:'r118-desktop-restored'};
+ }
  if(w<1000||h<500)return {route:'r95',reason:'compact-composition'};
  if(w/h<1.35)return {route:'r95',reason:'near-square-or-portrait-composition'};
  if(mobile)return {route:'r95',reason:'explicit-mobile-composition'};
@@ -1776,6 +1782,24 @@ function classifyHome(n,screen,match,viewport){
  if(touch&&(!fine||shape<1.70||w/h<1.45))return {route:'r95',reason:'touch-compact-composition'};
  if(!fine)return {route:'r95',reason:'direct-input-composition'};
  return {route:'desktop',reason:'wide-composition'};
+}
+function classifyR118Home(n,screen,match){
+ const ua=String(n.userAgent||''), platform=String(n.userAgentData?.platform||n.platform||'');
+ const touch=Number(n.maxTouchPoints||0), coarse=match('(pointer:coarse)'), anyCoarse=match('(any-pointer:coarse)'), fine=match('(pointer:fine)'), hover=match('(hover:hover)');
+ const mobile=/Android|iPhone|iPad|iPod|Mobile|Tablet|Silk|Kindle|IEMobile|Windows Phone|webOS/i.test(ua)||n.userAgentData?.mobile===true||n.standalone===true;
+ const mac=/Macintosh|Mac OS X/i.test(ua)||/^Mac/i.test(platform);
+ const win=/Windows NT/i.test(ua)||/^Win/i.test(platform);
+ const linux=/X11|Linux x86_64|CrOS/i.test(ua)||/Linux x86_64|Chrome OS/i.test(platform);
+ const w=Number(screen.width)||0,h=Number(screen.height)||0;
+ if(mobile)return {route:'r95',reason:'mobile-or-tablet-marker'};
+ // R118: honor explicit mobile OS signals even when desktop UA mode masks them.
+ if(/^(Android|iOS|iPadOS)$/i.test(platform.trim()))return {route:'r95',reason:'explicit-mobile-platform'};
+ if(mac&&(touch>0||coarse||anyCoarse))return {route:'r95',reason:'apple-touch-or-ambiguous-ipad'};
+ if(linux&&(touch>0||coarse||anyCoarse))return {route:'r95',reason:'linux-touch-or-ambiguous-android'};
+ if(!(win||mac||linux))return {route:'r95',reason:'unknown-platform'};
+ if(Math.min(w,h)<500||Math.max(w,h)<1000)return {route:'r95',reason:'small-or-unknown-screen'};
+ if(!fine||!hover||coarse)return {route:'r95',reason:'ambiguous-primary-input'};
+ return {route:'desktop',reason:win&&(touch>0||anyCoarse)?'windows-desktop-style-touch-heuristic':'desktop-style-platform-input-screen'};
 }
 const app=document.getElementById('app'),wide=matchMedia('(min-width:600px) and (min-height:500px)');
 const nodes=[...document.querySelectorAll('#wide-source-sky,#wide-static-rays,#wide-logo')];
